@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Créer un devoir{% endblock %}
+{% block title %}Nouveau Projet &bull; ECE Project Hub{% endblock %}
 
 {% block content %}
 <div class="max-w-4xl mx-auto space-y-5 sm:space-y-6">
@@ -9,118 +9,190 @@
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
         <div>
             <div class="flex items-center gap-2 text-xs font-semibold text-slate-500 mb-1">
-                <a href="{{ url_for('index') }}" class="hover:text-indigo-600 transition">Tableau de bord</a>
+                <a href="{{ url_for('projects.index') }}" class="hover:text-sky-700 transition">Tableau de bord</a>
                 <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
-                <span class="text-indigo-600">Créer un devoir</span>
+                <span class="text-sky-700 font-bold">Nouveau projet ECE</span>
             </div>
-            <h1 class="text-xl xs:text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2.5 sm:gap-3">
-                <span class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center border border-indigo-100/80 shrink-0">
+            <h1 class="text-xl xs:text-2xl sm:text-3xl font-extrabold text-ece-navy tracking-tight flex items-center gap-2.5 sm:gap-3">
+                <span class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-sky-50 text-sky-700 flex items-center justify-center border border-sky-100/80 shrink-0">
                     <i data-lucide="plus-circle" class="w-5 h-5 sm:w-6 sm:h-6"></i>
                 </span>
-                <span>Créer un nouveau devoir</span>
+                <span>Créer un nouveau projet d'ingénierie</span>
             </h1>
             <p class="text-xs sm:text-sm text-slate-500 mt-1">
-                Définissez les objectifs du devoir et invitez vos camarades de classe à collaborer.
+                Configurez les objectifs, les ressources techniques et invitez votre équipe et vos tuteurs ECE.
             </p>
         </div>
 
-        <a href="{{ url_for('mes_devoirs') }}" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 bg-white hover:bg-slate-100 border border-slate-200 shadow-2xs transition self-start sm:self-auto w-full sm:w-auto text-center">
+        <a href="{{ url_for('projects.mes_devoirs') }}" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 bg-white hover:bg-slate-100 border border-slate-200 shadow-2xs transition self-start sm:self-auto w-full sm:w-auto text-center">
             <i data-lucide="arrow-left" class="w-4 h-4"></i>
-            <span>Retour à mes devoirs</span>
+            <span>Retour à mes projets</span>
         </a>
     </div>
 
     <!-- Main Card Form -->
-    <div class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 p-4 xs:p-6 sm:p-10 shadow-xs">
-        <form action="{{ url_for('creer_devoir') }}" method="POST" class="space-y-5 sm:space-y-6">
+    <div class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 p-5 xs:p-7 sm:p-10 shadow-xs">
+        <form action="{{ url_for('projects.creer_devoir') }}" method="POST" class="space-y-6">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             
-            <!-- Titre du Devoir -->
+            <!-- Titre du Projet -->
             <div>
                 <label for="titre" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                    Titre du devoir ou projet <span class="text-rose-500">*</span>
+                    Titre du projet <span class="text-rose-500">*</span>
                 </label>
                 <div class="relative">
                     <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                        <i data-lucide="book-open" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                        <i data-lucide="folder-git-2" class="w-5 h-5"></i>
                     </div>
                     <input type="text" 
                            id="titre"
                            name="titre" 
                            required 
                            autofocus
-                           placeholder="Ex : Projet Web &amp; Base de Données - Semestre 2"
-                           class="w-full pl-10 sm:pl-11 pr-4 py-2.5 sm:py-3 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 text-base sm:text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-none transition-all placeholder:text-slate-400">
+                           placeholder="Ex : Projet Majeure Cyber - Sécurisation d'Infrastructure Hybride"
+                           class="w-full pl-11 pr-4 py-3 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 text-sm focus:bg-white focus:ring-2 focus:ring-sky-500 outline-none transition-all">
                 </div>
-                <p class="text-[11px] text-slate-400 mt-1">Donnez un titre clair et facilement identifiable par vos camarades.</p>
             </div>
 
-            <!-- Description / Consignes -->
+            <!-- Métadonnées Académiques (Promotion, Majeure, Matière) -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                <div>
+                    <label for="promotion" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                        Promotion ECE
+                    </label>
+                    <select id="promotion" name="promotion" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 text-xs focus:bg-white focus:ring-2 focus:ring-sky-500 outline-none">
+                        <option value="">Sélectionner une promo</option>
+                        <option value="ING1" {% if current_user.promotion == 'ING1' %}selected{% endif %}>ING1 (1ère année)</option>
+                        <option value="ING2" {% if current_user.promotion == 'ING2' %}selected{% endif %}>ING2 (2ème année)</option>
+                        <option value="ING3" {% if current_user.promotion == 'ING3' %}selected{% endif %}>ING3 (3ème année)</option>
+                        <option value="Bachelor" {% if current_user.promotion == 'Bachelor' %}selected{% endif %}>Bachelor ECE</option>
+                        <option value="MSc" {% if current_user.promotion == 'MSc' %}selected{% endif %}>Master of Science</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="majeure" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                        Majeure / Spécialisation
+                    </label>
+                    <select id="majeure" name="majeure" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 text-xs focus:bg-white focus:ring-2 focus:ring-sky-500 outline-none">
+                        <option value="">Sélectionner une majeure</option>
+                        <option value="Cybersécurité" {% if current_user.majeure == 'Cybersécurité' %}selected{% endif %}>Cybersécurité</option>
+                        <option value="Data & Intelligence Artificielle" {% if current_user.majeure == 'Data & Intelligence Artificielle' %}selected{% endif %}>Data & IA</option>
+                        <option value="Systèmes Embarqués" {% if current_user.majeure == 'Systèmes Embarqués' %}selected{% endif %}>Systèmes Embarqués</option>
+                        <option value="Cloud Engineering & Sécurité" {% if current_user.majeure == 'Cloud Engineering & Sécurité' %}selected{% endif %}>Cloud & Sécurité</option>
+                        <option value="Santé & Technologie" {% if current_user.majeure == 'Santé & Technologie' %}selected{% endif %}>Santé & Tech</option>
+                        <option value="Énergie & Environnement" {% if current_user.majeure == 'Énergie & Environnement' %}selected{% endif %}>Énergie & Env.</option>
+                        <option value="Ingénierie Financière" {% if current_user.majeure == 'Ingénierie Financière' %}selected{% endif %}>Ingénierie Financière</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="matiere" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                        Matière / Unité d'Ens. (UE)
+                    </label>
+                    <input type="text" id="matiere" name="matiere" placeholder="Ex : Projet Transversal, Algo..."
+                           class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 text-xs focus:bg-white focus:ring-2 focus:ring-sky-500 outline-none">
+                </div>
+            </div>
+
+            <!-- Description / Cahier des charges -->
             <div>
                 <label for="description" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                    Description, Consignes &amp; Objectifs
+                    Description &amp; Objectifs du projet
                 </label>
                 <textarea id="description" 
                           name="description" 
-                          rows="4" 
-                          placeholder="Détaillez les consignes du professeur, les rôles à répartir, la date de rendu et les ressources..."
-                          class="w-full px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 text-base sm:text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-none transition-all placeholder:text-slate-400"></textarea>
+                          rows="3" 
+                          placeholder="Spécifications, architecture prévue, jalons et livrables attendus..."
+                          class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 text-sm focus:bg-white focus:ring-2 focus:ring-sky-500 outline-none"></textarea>
             </div>
 
-            <!-- Invitations Collaborateurs -->
-            <div class="bg-indigo-50/40 rounded-2xl p-4 sm:p-5 border border-indigo-100/80">
+            <!-- Ressources Techniques : Git, Drive, Date de Rendu -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                <div>
+                    <label for="depot_git" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                        Dépôt Git (GitLab ECE / GitHub)
+                    </label>
+                    <input type="url" id="depot_git" name="depot_git" placeholder="https://gitlab.ece.fr/..."
+                           class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 text-xs focus:bg-white focus:ring-2 focus:ring-sky-500 outline-none">
+                </div>
+
+                <div>
+                    <label for="lien_drive" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                        Dossier Équipe (Teams / Drive)
+                    </label>
+                    <input type="url" id="lien_drive" name="lien_drive" placeholder="https://teams.microsoft.com/..."
+                           class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 text-xs focus:bg-white focus:ring-2 focus:ring-sky-500 outline-none">
+                </div>
+
+                <div>
+                    <label for="date_rendu" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                        Date limite de rendu final
+                    </label>
+                    <input type="date" id="date_rendu" name="date_rendu"
+                           class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 text-xs focus:bg-white focus:ring-2 focus:ring-sky-500 outline-none">
+                </div>
+            </div>
+
+            <!-- Invitations Camarades (Membres) -->
+            <div class="bg-sky-50/50 rounded-2xl p-4 sm:p-5 border border-sky-100">
                 <div class="flex items-center justify-between mb-1.5">
                     <label for="emails" class="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                        Inviter des camarades par e-mail
+                        Inviter des camarades de groupe (Membres)
                     </label>
-                    <span class="text-[10px] font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full border border-indigo-100">
-                        Optionnel
+                    <span class="text-[10px] font-semibold text-sky-800 bg-sky-100 px-2 py-0.5 rounded-full">
+                        Collaborateurs
                     </span>
                 </div>
                 <div class="relative">
                     <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                        <i data-lucide="mail-plus" class="w-4 h-4 sm:w-5 sm:h-5 text-indigo-500"></i>
+                        <i data-lucide="mail-plus" class="w-5 h-5 text-sky-600"></i>
                     </div>
                     <input type="text" 
                            id="emails"
                            name="emails" 
-                           placeholder="camarade1@fac.univ.fr, camarade2@fac.univ.fr"
-                           class="w-full pl-10 sm:pl-11 pr-4 py-2.5 sm:py-3 rounded-xl border border-slate-200 bg-white text-slate-900 text-base sm:text-sm focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-none transition-all placeholder:text-slate-400">
+                           placeholder="etudiant1@edu.ece.fr, etudiant2@edu.ece.fr"
+                           class="w-full pl-11 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-900 text-sm focus:ring-2 focus:ring-sky-500 outline-none">
                 </div>
-                <div class="mt-2 flex items-start gap-2 text-xs text-slate-600">
-                    <i data-lucide="info" class="w-4 h-4 text-indigo-500 shrink-0 mt-0.5"></i>
-                    <p class="text-[11px] sm:text-xs">
-                        Séparez les e-mails par des virgules. Vos camarades recevront automatiquement un email via l'API Posta.
-                    </p>
-                </div>
+                <p class="text-[11px] text-slate-500 mt-1.5">Séparez les emails par des virgules. Les membres pourront s'attribuer et cocher des tâches.</p>
             </div>
 
-            <!-- Buttons (Stack on mobile, row on tablet/desktop) -->
+            <!-- Invitations Tuteurs / Enseignants (Supervision) -->
+            <div class="bg-purple-50/50 rounded-2xl p-4 sm:p-5 border border-purple-100">
+                <div class="flex items-center justify-between mb-1.5">
+                    <label for="tuteurs_emails" class="block text-xs font-bold uppercase tracking-wider text-purple-900">
+                        Inviter un Enseignant ou Tuteur (Supervision / Évaluation)
+                    </label>
+                    <span class="text-[10px] font-semibold text-purple-800 bg-purple-100 px-2 py-0.5 rounded-full">
+                        Lecture seule / Tuteur
+                    </span>
+                </div>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                        <i data-lucide="graduation-cap" class="w-5 h-5 text-purple-600"></i>
+                    </div>
+                    <input type="text" 
+                           id="tuteurs_emails"
+                           name="tuteurs_emails" 
+                           placeholder="professeur@ece.fr, tuteur@ece.fr"
+                           class="w-full pl-11 pr-4 py-2.5 rounded-xl border border-purple-200 bg-white text-slate-900 text-sm focus:ring-2 focus:ring-purple-500 outline-none">
+                </div>
+                <p class="text-[11px] text-purple-700/80 mt-1.5">Le tuteur pourra consulter la progression du groupe et accéder aux liens de livrables.</p>
+            </div>
+
+            <!-- Buttons -->
             <div class="pt-3 border-t border-slate-100 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 sm:gap-3">
-                <a href="{{ url_for('mes_devoirs') }}" 
+                <a href="{{ url_for('projects.mes_devoirs') }}" 
                    class="px-5 py-3 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 text-center transition">
                     Annuler
                 </a>
                 <button type="submit" 
-                        class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-md shadow-indigo-600/25 transition-all duration-200 active:scale-98">
-                    <i data-lucide="plus" class="w-4 h-4"></i>
-                    <span>Créer le devoir et inviter</span>
+                        class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-xs font-bold text-white bg-sky-600 hover:bg-sky-700 shadow-md shadow-sky-600/20 text-center transition active:scale-95">
+                    <i data-lucide="check" class="w-4 h-4"></i>
+                    <span>Créer le projet et envoyer les invitations</span>
                 </button>
             </div>
         </form>
     </div>
-
-    <!-- Quick Help Card -->
-    <div class="bg-gradient-to-r from-violet-50 to-indigo-50 rounded-2xl border border-indigo-100 p-4 sm:p-5 flex items-start gap-3 sm:gap-4">
-        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
-            <i data-lucide="sparkles" class="w-4 h-4"></i>
-        </div>
-        <div class="text-xs text-slate-600 space-y-1">
-            <h4 class="font-bold text-slate-900">Conseil pour vos équipes</h4>
-            <p class="text-[11px] sm:text-xs">
-                Vous resterez l'administrateur de ce devoir. Vous pourrez ajouter d'autres camarades ultérieurement depuis votre page <a href="{{ url_for('mes_devoirs') }}" class="font-bold text-indigo-600 hover:underline">Mes devoirs</a>.
-            </p>
-        </div>
-    </div>
-
 </div>
 {% endblock %}

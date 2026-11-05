@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Connexion &bull; Todo Fac</title>
+    <title>Connexion &bull; ECE Project Hub</title>
     <!-- Google Font: Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,6 +16,14 @@
         tailwind.config = {
             theme: {
                 extend: {
+                    colors: {
+                        ece: {
+                            navy: '#00545B',
+                            dark: '#00464D',
+                            blue: '#007179',
+                            sky: '#15909A',
+                        }
+                    },
                     fontFamily: {
                         sans: ['"Plus Jakarta Sans"', 'sans-serif'],
                     }
@@ -23,23 +31,19 @@
             }
         }
     </script>
-    <style>
-        html, body {
-            overflow-x: hidden;
-            max-width: 100vw;
-        }
-    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ece-brand.css') }}">
 </head>
-<body class="min-h-full font-sans antialiased bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-50/70 via-slate-50 to-slate-100 flex flex-col justify-center py-8 sm:py-12 px-3.5 sm:px-6 lg:px-8">
+<body class="min-h-full font-sans antialiased bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-sky-50/60 via-slate-50 to-slate-100 flex flex-col justify-center py-8 sm:py-12 px-3.5 sm:px-6 lg:px-8">
+    {% include "_loader.html" %}
 
     <div class="sm:mx-auto sm:w-full sm:max-w-md">
-        <!-- Brand Logo & Header -->
+        <!-- Brand Logo ECE Paris -->
         <div class="text-center">
-            <div class="inline-flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-500 text-white shadow-lg shadow-indigo-500/25 mb-3 sm:mb-4">
-                <i data-lucide="folder-kanban" class="w-6 h-6 sm:w-7 sm:h-7"></i>
+            <div class="ece-brand ece-brand--auth justify-center">
+                <img src="{{ url_for('static', filename='images/ece-paris-wordmark.png') }}" class="ece-brand__logo" alt="ECE Paris">
+                <span class="ece-brand__context">PROJECT HUB</span>
             </div>
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Todo<span class="text-indigo-600">Fac</span></h1>
-            <p class="mt-1.5 text-xs sm:text-sm text-slate-500">Plateforme collaborative de gestion de devoirs universitaires</p>
+            <p class="mt-2 text-xs sm:text-sm text-slate-500">La plateforme collaborative de vos projets d'ingénierie</p>
         </div>
 
         <div class="mt-6 sm:mt-8">
@@ -48,7 +52,7 @@
                 {% if messages %}
                     <div class="mb-4 sm:mb-5 space-y-2.5">
                         {% for category, message in messages %}
-                            <div class="flex items-center gap-2.5 sm:gap-3 p-3 sm:p-3.5 rounded-xl text-xs sm:text-sm font-medium border shadow-xs transition
+                            <div data-auto-dismiss="{% if category == 'error' %}9000{% else %}6500{% endif %}" role="{% if category == 'error' or category == 'warning' %}alert{% else %}status{% endif %}" class="ece-toast flex items-center gap-2.5 sm:gap-3 p-3 sm:p-3.5 rounded-xl text-xs sm:text-sm font-medium border shadow-xs transition
                                 {% if category == 'success' %}bg-emerald-50 border-emerald-200/80 text-emerald-800
                                 {% elif category == 'error' %}bg-rose-50 border-rose-200/80 text-rose-800
                                 {% else %}bg-amber-50 border-amber-200/80 text-amber-800{% endif %}">
@@ -61,23 +65,49 @@
             {% endwith %}
 
             <!-- Form Card -->
-            <div class="bg-white/95 backdrop-blur-xl py-6 sm:py-8 px-4 xs:px-6 sm:px-10 shadow-xl shadow-slate-200/60 rounded-2xl sm:rounded-3xl border border-slate-200/80">
-                <div class="mb-5 sm:mb-6">
-                    <h2 class="text-base sm:text-lg font-bold text-slate-900">Bon retour parmi nous</h2>
-                    <p class="text-xs text-slate-500 mt-0.5">Connectez-vous pour accéder à vos devoirs d'équipe</p>
+            <div class="bg-white/95 backdrop-blur-xl py-6 sm:py-8 px-4 xs:px-6 sm:px-10 shadow-xl shadow-slate-200/60 rounded-2xl sm:rounded-3xl border border-slate-200/80 space-y-5">
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold text-slate-900">Connexion à votre espace</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Accédez à vos projets de promotion et équipes</p>
                 </div>
 
-                <form action="{{ url_for('login') }}" method="POST" class="space-y-4">
+                <!-- Simulation SSO Microsoft 365 ECE (Prêt pour la DSI) -->
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-2">
+                    <span class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-sky-800 bg-sky-100 px-2 py-0.5 rounded-full">
+                        <i data-lucide="shield-check" class="w-3 h-3 text-sky-600"></i>
+                        Authentification Institutionnelle
+                    </span>
+                    <button type="button" 
+                            onclick="document.getElementById('email').value='josh.kaninda@edu.ece.fr'; document.getElementById('password').focus();"
+                            class="w-full inline-flex items-center justify-center gap-2.5 py-2.5 px-3 rounded-xl text-xs font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 shadow-2xs transition">
+                        <svg class="w-4 h-4" viewBox="0 0 23 23">
+                            <path fill="#f35325" d="M1 1h10v10H1z"/>
+                            <path fill="#81bc06" d="M12 1h10v10H12z"/>
+                            <path fill="#05a6f0" d="M1 12h10v10H1z"/>
+                            <path fill="#ffba08" d="M12 12h10v10H12z"/>
+                        </svg>
+                        <span>Connexion rapide compte ECE Paris</span>
+                    </button>
+                </div>
+
+                <div class="relative flex items-center justify-center">
+                    <div class="border-t border-slate-200 w-full"></div>
+                    <span class="bg-white px-3 text-[11px] uppercase tracking-wider text-slate-400 font-semibold absolute">ou identifiants</span>
+                </div>
+
+                <form action="{{ url_for('auth.login') }}" method="POST" class="space-y-4">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
                     <div>
-                        <label for="email" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Adresse e-mail</label>
+                        <label for="email" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Adresse e-mail ECE</label>
                         <div class="relative">
                             <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                                 <i data-lucide="mail" class="w-4 h-4"></i>
                             </div>
                             <input id="email" name="email" type="email" autocomplete="email" required
                                    value="{{ email or '' }}"
-                                   placeholder="etudiant@fac.univ.fr"
-                                   class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 text-base sm:text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-none transition-all placeholder:text-slate-400">
+                                   placeholder="prenom.nom@edu.ece.fr"
+                                   class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 text-sm focus:bg-white focus:ring-2 focus:ring-sky-500 outline-none transition-all">
                         </div>
                     </div>
 
@@ -89,32 +119,35 @@
                             </div>
                             <input id="password" name="password" type="password" autocomplete="current-password" required
                                    placeholder="••••••••"
-                                   class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 text-base sm:text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-none transition-all placeholder:text-slate-400">
+                                   class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 text-sm focus:bg-white focus:ring-2 focus:ring-sky-500 outline-none transition-all">
                         </div>
                     </div>
 
                     <div class="pt-2">
                         <button type="submit"
-                                class="w-full group inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-semibold text-white bg-slate-900 hover:bg-indigo-600 shadow-md shadow-slate-900/10 hover:shadow-indigo-500/25 transition-all duration-200 active:scale-98">
+                                class="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-semibold text-white bg-ece-navy hover:bg-ece-blue shadow-md transition-all duration-200 active:scale-98">
                             <span>Se connecter</span>
-                            <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-0.5 transition-transform"></i>
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
                         </button>
                     </div>
                 </form>
 
-                <div class="mt-5 sm:mt-6 pt-5 sm:pt-6 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-                    <span>Pas encore de compte ?</span>
-                    <a href="{{ url_for('register') }}" class="font-bold text-indigo-600 hover:text-indigo-700 hover:underline inline-flex items-center gap-1">
-                        S'inscrire
-                        <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
-                    </a>
+                <div class="pt-4 border-t border-slate-100 text-center">
+                    <p class="text-xs text-slate-500">
+                        Pas encore inscrit(e) ?
+                        <a href="{{ url_for('auth.register') }}" class="font-bold text-sky-700 hover:underline">
+                            Créer un compte étudiant
+                        </a>
+                    </p>
                 </div>
             </div>
         </div>
     </div>
 
+    <script src="{{ url_for('static', filename='js/ece-loader.js') }}"></script>
     <script>
         lucide.createIcons();
     </script>
+    <script src="{{ url_for('static', filename='js/ece-feedback.js') }}"></script>
 </body>
 </html>

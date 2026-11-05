@@ -1,0 +1,52 @@
+version: '3.8'
+
+services:
+  # Service Web Flask avec Gunicorn
+  web:
+    build: .
+    container_name: ece_project_hub_web
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_ENV=production
+      - SECRET_KEY=${SECRET_KEY:-ece_production_secret_key_change_me}
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-ece_user}:${POSTGRES_PASSWORD:-ece_secure_pass_2026}@db:5432/${POSTGRES_DB:-ece_hub}
+      - POSTA_API_KEY=${POSTA_API_KEY:-}
+      - POSTA_API_URL=${POSTA_API_URL:-https://api.goposta.dev/api/v1/emails/send}
+      - POSTA_FROM_EMAIL=${POSTA_FROM_EMAIL:-joshkaninda@gmail.com}
+      - RESTRICT_EMAIL_DOMAIN=${RESTRICT_EMAIL_DOMAIN:-false}
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - app_instance:/app/instance
+    networks:
+      - ece_network
+
+  # Base de données PostgreSQL pour charge d'école
+  db:
+    image: postgres:16-alpine
+    container_name: ece_project_hub_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-ece_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ece_secure_pass_2026}
+      POSTGRES_DB: ${POSTGRES_DB:-ece_hub}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - ece_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ece_user} -d ${POSTGRES_DB:-ece_hub}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
+  app_instance:
+
+networks:
+  ece_network:
+    driver: bridge

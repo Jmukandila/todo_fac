@@ -1,6 +1,7 @@
 import os
 import requests
 import logging
+from html import escape
 from dotenv import load_dotenv
 
 # Chargement automatique des variables d'environnement (.env)
@@ -17,7 +18,94 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("posta_service")
 
 
-def send_invitation_email(destinataire_email, projet_titre, admin_nom, invite_url=None):
+def _send_email(destinataires, subject, text_content, html_content):
+    load_dotenv()
+    api_key = os.environ.get("POSTA_API_KEY", POSTA_API_KEY).strip()
+    api_url = os.environ.get("POSTA_API_URL", POSTA_API_URL).strip()
+    from_email = os.environ.get("POSTA_FROM_EMAIL", DEFAULT_POSTA_FROM_EMAIL).strip()
+    if not api_key:
+        return False
+
+    payload = {
+        "to": destinataires,
+        "subject": subject,
+        "text": text_content,
+        "html": html_content,
+        "from": from_email,
+    }
+    headers = {
+        "Authorization": f"Bearer {api_key}",
+        "Content-Type": "application/json",
+    }
+
+    try:
+        response = requests.post(api_url, json=payload, headers=headers, timeout=10)
+        if response.status_code >= 400:
+            logger.error("[POSTA ERROR] Code %s - Détails : %s", response.status_code, response.text)
+        response.raise_for_status()
+        return True
+    except requests.exceptions.RequestException as e:
+        logger.error("[POSTA ERROR] Échec de l'envoi du courriel : %s", e)
+        return False
+
+
+def send_activation_email(
+    destinataire_email,
+    nom,
+    code,
+    activation_url,
+    logo_url,
+    expiry_minutes=10,
+    debug=False,
+):
+    """Send an ECE-branded, expiring email-confirmation code."""
+    subject = "ECE Paris - Confirmez votre adresse e-mail"
+    text_content = (
+        f"Bonjour {nom},\n\n"
+        f"Votre code d'activation ECE Project Hub est : {code}\n"
+        f"Il expire dans {expiry_minutes} minutes.\n\n"
+        f"Confirmez votre adresse : {activation_url}\n"
+    )
+    html_content = f"""<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head>
+<body style="margin:0;padding:32px 16px;background:#f2f7f7;font-family:Arial,Helvetica,sans-serif;color:#183337">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;margin:0 auto;background:#fff;border:1px solid #dce9e9;border-radius:16px">
+    <tr><td style="padding:28px 28px 20px;border-bottom:3px solid #007179;text-align:center">
+      <img src="{escape(logo_url, quote=True)}" alt="ECE Paris" width="220" style="display:block;width:220px;max-width:100%;height:auto;margin:0 auto">
+      <p style="margin:12px 0 0;color:#007179;font-size:11px;font-weight:bold;letter-spacing:2px">PROJECT HUB</p>
+    </td></tr>
+    <tr><td style="padding:28px">
+      <p style="margin:0 0 12px;font-size:16px">Bonjour {escape(nom)},</p>
+      <h1 style="margin:0 0 12px;color:#00545b;font-size:22px">Confirmez votre adresse e-mail</h1>
+      <p style="margin:0 0 22px;color:#536a6d;font-size:15px;line-height:1.6">Saisissez ce code dans ECE Project Hub pour activer votre compte. Il est valable pendant {expiry_minutes} minutes.</p>
+      <p style="margin:0 0 22px;padding:18px;border-radius:12px;background:#edf6f6;color:#007179;text-align:center;font-size:34px;font-weight:bold;letter-spacing:10px">{escape(code)}</p>
+      <p style="margin:0 0 12px;text-align:center">
+        <a href="{escape(activation_url, quote=True)}" style="display:inline-block;padding:12px 20px;border-radius:8px;background:#007179;color:#fff;text-decoration:none;font-weight:bold">Activer mon compte</a>
+      </p>
+      <p style="margin:18px 0 0;color:#718487;font-size:12px;line-height:1.6">Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail.</p>
+    </td></tr>
+    <tr><td style="padding:16px 28px;border-top:1px solid #e8eeee;color:#718487;font-size:12px;text-align:center">ECE Paris · École d'ingénieurs · ECE Project Hub</td></tr>
+  </table>
+</body>
+</html>"""
+
+    if not os.environ.get("POSTA_API_KEY", POSTA_API_KEY).strip() and debug:
+        logger.info(
+            "[POSTA DEV MOCK] Code d'activation pour %s : %s (expire dans %s minutes)",
+            destinataire_email,
+            code,
+            expiry_minutes,
+        )
+        return True
+
+    sent = _send_email([destinataire_email], subject, text_content, html_content)
+    if sent:
+        logger.info("[POSTA] E-mail d'activation envoyé à %s", destinataire_email)
+    return sent
+
+
+def send_invitation_email(destinataire_email, projet_titre, admin_nom, invite_url=None, logo_url=None):
     """
     Envoie un email d'invitation à collaborer sur un projet via l'API de l'outil Posta.
     
@@ -35,18 +123,18 @@ def send_invitation_email(destinataire_email, projet_titre, admin_nom, invite_ur
     api_url = os.environ.get("POSTA_API_URL", POSTA_API_URL).strip()
     from_email = os.environ.get("POSTA_FROM_EMAIL", DEFAULT_POSTA_FROM_EMAIL).strip()
 
-    subject = f"🎓 Invitation à collaborer sur le projet : {projet_titre}"
+    subject = f"🎓 ECE Paris - Invitation au projet : {projet_titre}"
     
     body = (
         f"Bonjour,\n\n"
-        f"{admin_nom} vous a invité(e) à collaborer sur le devoir universitaire : '{projet_titre}'.\n\n"
+        f"{admin_nom} vous a invité(e) à collaborer sur le projet d'ingénierie ECE : '{projet_titre}'.\n\n"
     )
     if invite_url:
-        body += f"Connectez-vous dès maintenant pour accepter l'invitation :\n{invite_url}\n\n"
+        body += f"Accédez dès maintenant à votre espace de travail :\n{invite_url}\n\n"
     else:
-        body += "Connectez-vous à votre espace Todo Fac pour accepter l'invitation.\n\n"
+        body += "Connectez-vous à votre espace ECE Project Hub pour accepter l'invitation.\n\n"
         
-    body += "À bientôt sur Todo Fac !"
+    body += "À bientôt sur ECE Project Hub !"
 
     # Si aucune clé API n'est configurée (environnement de développement/test)
     if not api_key:
@@ -61,9 +149,10 @@ def send_invitation_email(destinataire_email, projet_titre, admin_nom, invite_ur
     # Génération du contenu HTML stylisé
     action_html = ""
     if invite_url:
+        safe_invite_url = escape(invite_url, quote=True)
         action_html = f"""
         <div style="margin: 25px 0;">
-            <a href="{invite_url}" style="background-color: #4f46e5; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: 600; display: inline-block;">
+            <a href="{safe_invite_url}" style="background-color: #007179; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: 600; display: inline-block;">
                 Accepter l'invitation
             </a>
         </div>
@@ -73,24 +162,30 @@ def send_invitation_email(destinataire_email, projet_titre, admin_nom, invite_ur
         <p style="color: #64748b; font-size: 14px;">Connectez-vous à votre espace Todo Fac pour accepter l'invitation.</p>
         """
 
+    brand_html = (
+        f'<img src="{escape(logo_url, quote=True)}" alt="ECE Paris" width="200" '
+        'style="display:block;width:200px;max-width:100%;height:auto">'
+        if logo_url
+        else '<strong style="font-size:22px;color:#007179">ECE PARIS</strong>'
+    )
     html_content = f"""<!DOCTYPE html>
 <html>
 <head>
     <meta charset="utf-8">
 </head>
-<body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f8fafc; padding: 30px; margin: 0;">
-    <div style="max-width: 560px; margin: 0 auto; background-color: #ffffff; border-radius: 16px; padding: 32px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);">
-        <div style="margin-bottom: 20px;">
-            <span style="font-size: 24px; font-weight: 800; color: #0f172a;">Todo<span style="color: #4f46e5;">Fac</span></span>
+<body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f2f7f7; padding: 30px; margin: 0;">
+    <div style="max-width: 560px; margin: 0 auto; background-color: #ffffff; border-radius: 16px; padding: 32px; border: 1px solid #dce9e9; border-top: 4px solid #007179;">
+        <div style="margin-bottom: 20px;">{brand_html}
+            <span style="display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #007179; font-weight: 700; margin-top: 8px;">Project Hub</span>
         </div>
-        <h2 style="font-size: 18px; color: #1e293b; margin-top: 0;">Invitation à un devoir collaboratif</h2>
+        <h2 style="font-size: 18px; color: #00545b; margin-top: 0;">Invitation à un projet d'ingénierie</h2>
         <p style="color: #334155; font-size: 15px; line-height: 1.6;">Bonjour,</p>
         <p style="color: #334155; font-size: 15px; line-height: 1.6;">
-            <strong>{admin_nom}</strong> vous a invité(e) à collaborer sur le devoir universitaire : <strong>« {projet_titre} »</strong>.
+            <strong>{escape(admin_nom)}</strong> vous a invité(e) à collaborer sur le projet : <strong>« {escape(projet_titre)} »</strong>.
         </p>
         {action_html}
         <hr style="border: none; border-top: 1px solid #f1f5f9; margin: 25px 0;">
-        <p style="color: #94a3b8; font-size: 12px; margin: 0;">À bientôt sur Todo Fac !</p>
+        <p style="color: #94a3b8; font-size: 12px; margin: 0;">Plateforme collaborative ECE Paris &copy; 2026</p>
     </div>
 </body>
 </html>"""
