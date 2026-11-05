@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="fr" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#007179">
+    <title>Activer votre compte &bull; ECE Project Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { ece: { navy: '#00545B', blue: '#007179', sky: '#15909A' } },
+                    fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ece-brand.css') }}">
+</head>
+<body class="ece-activation-page min-h-full font-sans antialiased">
+    {% include "_loader.html" %}
+    <main class="ece-activation-card">
+        <a href="{{ url_for('projects.index') }}" class="ece-brand ece-brand--auth" aria-label="ECE Paris">
+            <img src="{{ url_for('static', filename='images/ece-paris-wordmark.png') }}" class="ece-brand__logo" alt="ECE Paris">
+            <span class="ece-brand__context">PROJECT HUB</span>
+        </a>
+        <div class="ece-activation-icon" aria-hidden="true"><i data-lucide="mail-check"></i></div>
+        <span class="ece-public-eyebrow"><span></span> Dernière étape</span>
+        <h1>Confirmez votre adresse e-mail</h1>
+        <p class="ece-activation-copy">Saisissez le code à 6 chiffres envoyé à votre adresse. Il est valable pendant 10 minutes.</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="ece-public-flashes" role="status">
+                    {% for category, message in messages %}
+                        <div data-auto-dismiss="{% if category == 'error' %}9000{% else %}6500{% endif %}" role="{% if category == 'error' or category == 'warning' %}alert{% else %}status{% endif %}" class="ece-toast ece-public-flash ece-public-flash--{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <form action="{{ url_for('auth.activate') }}" method="POST" class="ece-activation-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="email" value="{{ email or '' }}">
+            <label for="code">Code d'activation</label>
+            <input id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code"
+                   pattern="[0-9]{6}" maxlength="6" minlength="6" required
+                   aria-describedby="code-help" placeholder="000000">
+            <span id="code-help">Ne partagez ce code avec personne.</span>
+            <button type="submit" class="ece-public-submit">Confirmer mon compte <i data-lucide="arrow-right" aria-hidden="true"></i></button>
+        </form>
+
+        <form action="{{ url_for('auth.resend_activation_code') }}" method="POST" class="ece-resend-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="email" value="{{ email or '' }}">
+            <button type="submit">Je n'ai pas reçu le code <span>·</span> Renvoyer</button>
+        </form>
+        <a class="ece-activation-back" href="{{ url_for('auth.login') }}">Retour à la connexion</a>
+    </main>
+    <script src="{{ url_for('static', filename='js/ece-loader.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/ece-feedback.js') }}"></script>
+    <script>if (window.lucide) lucide.createIcons();</script>
+</body>
+</html>

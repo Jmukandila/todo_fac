@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Devoirs Partagés{% endblock %}
+{% block title %}Projets partagés{% endblock %}
 
 {% block content %}
 <div class="space-y-6 sm:space-y-8">
@@ -11,16 +11,16 @@
             <div class="flex items-center gap-2 text-xs font-semibold text-slate-500 mb-1">
                 <a href="{{ url_for('index') }}" class="hover:text-indigo-600 transition">Tableau de bord</a>
                 <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
-                <span class="text-indigo-600">Devoirs partagés</span>
+                <span class="text-indigo-600">Projets partagés</span>
             </div>
             <div class="flex items-center gap-2.5 sm:gap-3">
-                <h1 class="text-xl xs:text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Devoirs Partagés</h1>
+                <h1 class="text-xl xs:text-2xl sm:text-3xl font-extrabold text-ece-navy tracking-tight">Projets partagés</h1>
                 <span class="inline-flex items-center px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-100">
                     {{ participations_acceptees|length }}
                 </span>
             </div>
             <p class="text-xs sm:text-sm text-slate-500 mt-1">
-                Travaux d'équipe sur lesquels vous avez été invité(e) en tant que collaborateur.
+                Projets d'ingénierie sur lesquels vous intervenez en tant que collaborateur.
             </p>
         </div>
     </div>
@@ -37,7 +37,7 @@
                         <h2 class="text-sm sm:text-base font-bold text-slate-900 truncate">
                             Invitations en attente ({{ invitations_en_attente|length }})
                         </h2>
-                        <p class="text-[11px] sm:text-xs text-amber-800/80">Répondez aux demandes pour intégrer les groupes.</p>
+                        <p class="text-[11px] sm:text-xs text-amber-800/80">Répondez aux invitations pour rejoindre les équipes projet.</p>
                     </div>
                 </div>
             </div>
@@ -68,14 +68,16 @@
 
                         <!-- Actions Accepter / Refuser (Responsive Buttons) -->
                         <div class="flex items-center gap-2 shrink-0 self-stretch sm:self-end md:self-center">
-                            <form action="{{ url_for('accepter_invitation', invit_id=invit.id) }}" method="POST" class="flex-1 sm:flex-initial">
+                            <form action="{{ url_for('collaborators.accepter_invitation', invit_id=invit.id) }}" method="POST" class="flex-1 sm:flex-initial">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                 <button type="submit" 
                                         class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition-all duration-200 active:scale-95 text-center">
                                     <i data-lucide="check" class="w-4 h-4"></i>
                                     <span>Accepter</span>
                                 </button>
                             </form>
-                            <form action="{{ url_for('refuser_invitation', invit_id=invit.id) }}" method="POST" onsubmit="return confirm('Décliner cette invitation ?');" class="flex-1 sm:flex-initial">
+                            <form action="{{ url_for('collaborators.refuser_invitation', invit_id=invit.id) }}" method="POST" data-confirm-title="Décliner l'invitation ?" data-confirm-message="Voulez-vous vraiment décliner cette invitation ?" data-confirm-label="Décliner" class="flex-1 sm:flex-initial">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                 <button type="submit" 
                                         class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:text-rose-600 bg-slate-100 hover:bg-rose-50 border border-slate-200/80 transition-all duration-200 active:scale-95 text-center">
                                     <i data-lucide="x" class="w-4 h-4"></i>
@@ -89,7 +91,7 @@
         </div>
     {% endif %}
 
-    <!-- Section 2 : Devoirs Rejoints (Membres actifs) -->
+    <!-- Section 2 : Projets rejoints (membres actifs) -->
     <div class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 p-4 xs:p-5 sm:p-8 shadow-xs">
         <div class="flex items-center justify-between pb-3.5 sm:pb-4 mb-4 sm:mb-6 border-b border-slate-100">
             <div class="flex items-center gap-2.5 sm:gap-3">
@@ -97,7 +99,7 @@
                     <i data-lucide="network" class="w-4 h-4 sm:w-5 sm:h-5"></i>
                 </div>
                 <div>
-                    <h2 class="text-base sm:text-lg font-bold text-slate-900">Devoirs Rejoints</h2>
+                    <h2 class="text-base sm:text-lg font-bold text-slate-900">Projets rejoints</h2>
                     <p class="text-[11px] sm:text-xs text-slate-500">Projets auxquels vous participez activement</p>
                 </div>
             </div>
@@ -107,14 +109,14 @@
         </div>
 
         {% if not participations_acceptees %}
-            <!-- Empty State Devoirs Rejoints -->
+            <!-- Empty state des projets rejoints -->
             <div class="text-center py-8 sm:py-12 px-4 rounded-2xl border-2 border-dashed border-slate-200">
                 <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-slate-100 text-slate-400 mx-auto flex items-center justify-center mb-3">
                     <i data-lucide="users" class="w-6 h-6 sm:w-7 sm:h-7"></i>
                 </div>
-                <h3 class="text-sm font-bold text-slate-800">Aucun devoir partagé pour le moment</h3>
+                <h3 class="text-sm font-bold text-slate-800">Aucun projet partagé pour le moment</h3>
                 <p class="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
-                    Dès qu'un camarade vous invite et que vous acceptez l'invitation, le devoir apparaîtra ici.
+                    Dès qu'un camarade vous invite et que vous acceptez l'invitation, le projet apparaîtra ici.
                 </p>
             </div>
         {% else %}
@@ -148,14 +150,15 @@
                                 </p>
                             </div>
 
-                            <!-- Actions : Ouvrir l'espace + Quitter le devoir -->
+                            <!-- Actions : ouvrir l'espace + quitter le projet -->
                             <div class="shrink-0 flex items-center gap-2 self-end sm:self-start">
                                 <a href="{{ url_for('detail_projet', projet_id=invit.projet.id) }}" 
                                    class="inline-flex items-center gap-1.5 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 px-3.5 py-1.5 rounded-xl shadow-xs transition active:scale-95">
                                     <i data-lucide="layout-kanban" class="w-3.5 h-3.5"></i>
                                     <span>Tâches</span>
                                 </a>
-                                <form action="{{ url_for('quitter_projet', invit_id=invit.id) }}" method="POST" onsubmit="return confirm('Quitter ce devoir collaboratif ?');">
+                                <form action="{{ url_for('collaborators.quitter_projet', invit_id=invit.id) }}" method="POST" data-confirm-title="Quitter le projet ?" data-confirm-message="Voulez-vous vraiment quitter ce projet collaboratif ?" data-confirm-label="Quitter">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                     <button type="submit" 
                                             class="inline-flex items-center gap-1 text-xs font-semibold text-rose-600 hover:text-rose-700 bg-rose-50/70 hover:bg-rose-100 px-2.5 py-1.5 rounded-xl border border-rose-200/70 transition">
                                         <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
@@ -192,7 +195,7 @@
                         <div class="mt-3.5 pt-3.5 border-t border-slate-200/60">
                             <p class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2 flex items-center gap-1">
                                 <i data-lucide="users" class="w-3.5 h-3.5"></i>
-                                <span>Équipe du devoir ({{ invit.projet.invitations|length + 1 }} membres)</span>
+                                <span>Équipe du projet ({{ invit.projet.invitations|length + 1 }} membres)</span>
                             </p>
                             <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
                                 <!-- Admin badge -->

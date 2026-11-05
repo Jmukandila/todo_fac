@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Mon Profil &bull; ECE Project Hub{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto space-y-6">
+
+    <!-- En-tête -->
+    <div class="flex items-center justify-between pb-4 border-b border-slate-200">
+        <div>
+            <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Mon Profil Étudiant</h1>
+            <p class="text-xs sm:text-sm text-slate-500">Gérez vos informations académiques ECE Paris.</p>
+        </div>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-sky-100 text-sky-800 border border-sky-200">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+            {% if current_user.is_ece_student %}Étudiant ECE{% elif current_user.is_ece_staff %}Personnel ECE{% else %}Compte Utilisateur{% endif %}
+        </span>
+    </div>
+
+    <!-- Formulaire -->
+    <div class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-xs">
+        <form method="POST" action="{{ url_for('auth.profil') }}" class="space-y-5">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Nom complet</label>
+                <input type="text" name="nom" value="{{ current_user.nom }}" required
+                       class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none">
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Adresse E-mail Institutionnelle</label>
+                <input type="email" value="{{ current_user.email }}" disabled
+                       class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-500 cursor-not-allowed">
+                <p class="text-[11px] text-slate-400 mt-1">L'adresse e-mail institutionnelle est rattachée à votre identité scolaire.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Promotion</label>
+                    <select name="promotion" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none">
+                        <option value="">-- Sélectionner ma promo --</option>
+                        <option value="ING1" {% if current_user.promotion == 'ING1' %}selected{% endif %}>ING1 (Cycle Ingénieur 1ère année)</option>
+                        <option value="ING2" {% if current_user.promotion == 'ING2' %}selected{% endif %}>ING2 (Cycle Ingénieur 2ème année)</option>
+                        <option value="ING3" {% if current_user.promotion == 'ING3' %}selected{% endif %}>ING3 (Cycle Ingénieur 3ème année)</option>
+                        <option value="Bachelor" {% if current_user.promotion == 'Bachelor' %}selected{% endif %}>Bachelor ECE</option>
+                        <option value="MSc" {% if current_user.promotion == 'MSc' %}selected{% endif %}>Master of Science (MSc)</option>
+                        <option value="Prepa" {% if current_user.promotion == 'Prepa' %}selected{% endif %}>Classe Préparatoire Intégrée</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Majeure / Spécialisation</label>
+                    <select name="majeure" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none">
+                        <option value="">-- Sélectionner ma majeure --</option>
+                        <option value="Cybersécurité" {% if current_user.majeure == 'Cybersécurité' %}selected{% endif %}>Cybersécurité</option>
+                        <option value="Data & Intelligence Artificielle" {% if current_user.majeure == 'Data & Intelligence Artificielle' %}selected{% endif %}>Data & Intelligence Artificielle</option>
+                        <option value="Systèmes Embarqués" {% if current_user.majeure == 'Systèmes Embarqués' %}selected{% endif %}>Systèmes Embarqués</option>
+                        <option value="Cloud Engineering & Sécurité" {% if current_user.majeure == 'Cloud Engineering & Sécurité' %}selected{% endif %}>Cloud Engineering & Sécurité</option>
+                        <option value="Santé & Technologie" {% if current_user.majeure == 'Santé & Technologie' %}selected{% endif %}>Santé & Technologie</option>
+                        <option value="Énergie & Environnement" {% if current_user.majeure == 'Énergie & Environnement' %}selected{% endif %}>Énergie & Environnement</option>
+                        <option value="Ingénierie Financière" {% if current_user.majeure == 'Ingénierie Financière' %}selected{% endif %}>Ingénierie Financière</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="pt-4 flex items-center justify-end gap-3">
+                <a href="{{ url_for('projects.index') }}" class="px-5 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition">
+                    Annuler
+                </a>
+                <button type="submit" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs font-bold text-white bg-sky-600 hover:bg-sky-700 shadow-md shadow-sky-600/20 transition">
+                    <i data-lucide="check" class="w-4 h-4"></i>
+                    <span>Enregistrer les modifications</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

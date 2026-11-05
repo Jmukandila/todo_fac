@@ -1,85 +1,112 @@
-#  Todo Fac - Gestionnaire Collaboratif de Devoirs
+# 🎓 ECE Project Hub &bull; Plateforme Collaborative des Projets ECE Paris
 
-Application web collaborative en Python Flask permettant aux étudiants de créer des devoirs de groupe, d'inviter leurs camarades par email (via l'API Posta) et de suivre l'avancement des équipes.
-
-## Stack Technique
-
-- **Backend** : Python 3, Flask, Flask-SQLAlchemy (base SQLite)
-- **Authentification & Sécurité** : Flask-Login, hachage de mot de passe avec Werkzeug (`generate_password_hash` / `check_password_hash`)
-- **Service d'Emails** : Intégration API Posta avec simulation / mock automatique en développement
-- **Frontend** : Templates Jinja2 stylisés avec Tailwind CSS
+Application web institutionnelle conçue pour les élèves-ingénieurs et enseignants de l'**ECE Paris**, permettant de piloter visuellement les projets de majeure, transversaux et livrables de promotion, d'aligner les équipes agiles et de centraliser les ressources techniques.
 
 ---
 
-##  Structure du Projet
+## 🚀 Fonctionnalités Clés
+
+- **Tableau Kanban Agile (4 flux)** : *À faire*, *En cours*, *En revue / Test*, *Terminé* avec priorités, assignations et dates limites.
+- **Hub des Livrables Techniques** : Accès direct en 1 clic aux dépôts **GitLab ECE / GitHub**, aux partages **Teams / OneDrive** et date limite de soutenance.
+- **Rôle Enseignant / Tuteur** : Supervision et évaluation en lecture seule pour les professeurs sans perturber le tableau des étudiants.
+- **Organisation Académique ECE** : Filtres par promotions (**ING1, ING2, ING3, Bachelor, MSc**) et par majeures (**Cybersécurité, Data & IA, Systèmes Embarqués, Cloud, Santé, Finance, Énergie**).
+- **Synchronisation Outlook / iCal** : Export en 1 clic d'un fichier `.ics` pour synchroniser les jalons et deadlines avec l'agenda Office 365.
+- **Journal d'Activité (Audit Trail)** : Historique horodaté des actions pour une transparence totale au sein de l'équipe.
+- **Sécurité & Intégration ECE** : Protection CSRF globale, validation stricte, architecture prête pour le SSO Microsoft 365 (Entra ID).
+- **Activation des comptes** : Code de confirmation envoyé par e-mail, valable 10 minutes, avec limitation des tentatives et renvoi temporisé.
+- **Accueil public ECE** : Page de bienvenue avec accès direct à la connexion, adaptée aux mobiles.
+
+---
+
+## 🛠️ Stack Technique
+
+- **Backend** : Python 3.11+, Flask (Architecture modulaire en Blueprints)
+- **Base de données** : PostgreSQL en production / SQLite en développement (migration automatique douce du schéma)
+- **Sécurité** : Flask-Login, Flask-WTF (CSRF), hachage Werkzeug sécurisé (PBKDF2/SHA256)
+- **Calendrier & Intégrations** : `icalendar` (génération de flux `.ics` Outlook/Apple Calendar)
+- **Emailing** : Service Posta avec notifications stylisées aux couleurs de l'ECE Paris
+- **Frontend** : Jinja2, Tailwind CSS (Palette officielle ECE Navy & Sky Blue), Lucide Icons
+- **Conteneurisation & Production** : Docker, Docker Compose, Gunicorn, Nginx
+
+---
+
+## 📁 Structure du Projet
 
 ```text
 todo_fac/
-├── app.py                  # Application Flask principale (modèles, routes, logique métier)
+├── app/                        # Application modulaire
+│   ├── __init__.py             # Factory pattern create_app() & extensions
+│   ├── models.py               # Modèles SQLAlchemy & migrations automatiques
+│   └── routes/
+│       ├── auth.py             # Authentification, inscription & profil ECE
+│       ├── projects.py         # Gestion des projets, Kanban & export iCal
+│       ├── tasks.py            # Cycle de vie des tâches
+│       ├── collaborators.py    # Invitations, rôles membres & tuteurs
+│       └── helpers.py          # Permissions & journal d'audit
 ├── services/
-│   ├── __init__.py
-│   └── posta.py            # Service d'envoi d'e-mails via l'API Posta
-├── templates/
-│   ├── base.html           # Template de base (navbar, responsive, notifications)
-│   ├── index.html          # Tableau de bord général (KPIs, aperçus rapides)
-│   ├── creer_devoir.html   # Page dédiée : Création de devoir & invitations
-│   ├── mes_devoirs.html    # Page dédiée : Mes devoirs administrés & gestion des équipes
-│   ├── devoirs_partages.html # Page dédiée : Devoirs partagés avec moi & invitations en attente
-│   ├── collaborateurs.html # Page dédiée : Annuaire et gestion des collaborateurs
-│   ├── login.html          # Page de connexion
-│   └── register.html       # Page d'inscription
-├── instance/
-│   └── todo_fac.db         # Base de données SQLite
-└── venv/                   # Environnement virtuel Python
+│   ├── calendar.py             # Générateur iCalendar (.ics) pour Outlook
+│   └── posta.py                # Service d'envoi d'emails transactionnels
+├── templates/                  # Templates Jinja2 stylisés ECE Paris
+│   ├── base.html               # Layout global, navbar ECE & protection CSRF
+│   ├── index.html              # Tableau de bord & filtres académiques
+│   ├── detail_devoir.html      # Espace projet Kanban & livrables
+│   ├── creer_devoir.html       # Formulaire de création de projet
+│   ├── mes_devoirs.html        # Projets administrés
+│   ├── devoirs_partages.html   # Projets partagés & invitations
+│   ├── collaborateurs.html     # Annuaire d'équipe & tuteurs
+│   ├── profil.html             # Profil étudiant & choix de promo/majeure
+│   ├── welcome.html            # Accueil public et connexion
+│   ├── activate.html           # Confirmation de l'adresse e-mail
+│   ├── login.html              # Connexion standard
+│   └── register.html           # Inscription avec choix promo/majeure
+├── Dockerfile                  # Image Docker de production (non-root appuser)
+├── docker-compose.yml          # Stack complète Flask + PostgreSQL
+├── DEPLOYMENT.md               # Guide de déploiement en ligne & serveurs ECE
+├── DOSSIER_PRESENTATION_ECE.md # Dossier de présentation pour la Directrice
+├── config.py                   # Configurations Dev / Prod
+├── app.py                      # Point d'entrée de développement
+├── wsgi.py                     # Point d'entrée WSGI de production (Gunicorn)
+└── requirements.txt            # Dépendances Python
 ```
 
 ---
 
-##  Lancement de l'Application
+## 💻 Démarrage Local Rapide
 
 1. **Activer l'environnement virtuel :**
    ```bash
    source venv/bin/activate
    ```
 
-2. **(Optionnel) Configurer les variables d'environnement Posta :**
-   Créer un fichier `.env` à la racine (ou copier `.env.example`) :
+2. **Installer les dépendances :**
    ```bash
-   cp .env.example .env
+   pip install -r requirements.txt
    ```
-   Renseigner votre clé et l'URL Posta :
-   ```env
-   POSTA_API_KEY="psk_votre_cle_api"
-   POSTA_API_URL="https://api.goposta.dev/api/v1/emails/send" # ou l'URL de votre instance Posta
-   POSTA_FROM_EMAIL=""
-   ```
-   *Note : En l'absence de clé API, le service fonctionne automatiquement en mode simulation (logs console).*
 
-3. **Lancer le serveur de développement :**
+3. **Lancer le serveur :**
    ```bash
    python3 app.py
    ```
    L'application est accessible à l'adresse : `http://127.0.0.1:5000`
 
+### Activation et e-mails
+
+Après l'inscription, un code à 6 chiffres est envoyé à l'adresse saisie. Il expire au bout de 10 minutes ; cinq codes incorrects au maximum sont acceptés par code, et un délai d'une minute s'applique entre deux renvois.
+
+Configurez l'envoi réel dans le fichier `.env` avec `POSTA_API_KEY`, `POSTA_API_URL` et `POSTA_FROM_EMAIL` (voir `.env.example`). En développement, sans clé Posta, le code est simulé et inscrit dans les journaux de l'application ; en production, une clé Posta est nécessaire pour envoyer le message.
+
 ---
 
-##  Pages et Fonctionnalités
+## 🐳 Déploiement Docker en 1 ligne
 
-1. **Tableau de Bord Général (`/`)** :
-   - Vue d'ensemble avec métriques clés (Devoirs administrés, Devoirs partagés, Collaborateurs, Invitations).
-   - Accès rapide aux devoirs récents et alertes d'invitations.
-2. **Créer un Devoir (`/creer-devoir`)** :
-   - Formulaire dédié pour définir le titre, la description et inviter les camarades par e-mail.
-   - Envoi automatique des invitations par email via Posta.
-3. **Mes Devoirs (`/mes-devoirs`)** :
-   - Liste des devoirs dont vous êtes l'administrateur.
-   - Recherche en direct, ajout rapide de collaborateurs, relance d'invitations en attente et suppression.
-4. **Devoirs Partagés (`/devoirs-partages`)** :
-   - Suivi des devoirs créés par vos camarades.
-   - Gestion des invitations en attente (Accepter / Décliner) et option de quitter un devoir.
-5. **Liste des Collaborateurs (`/collaborateurs`)** :
-   - Annuaire complet de vos camarades de promotion avec qui vous travaillez.
-   - Recherche instantanée, statut de collaboration, contact par e-mail et invitation directe à un devoir.
-6. **Authentification & Sécurité (`/login`, `/register`, `/logout`)** :
-   - Hachage de mot de passe Werkzeug et gestion des sessions avec Flask-Login.
-   - Activation automatique des comptes invités lors de leur première inscription.
+Pour déployer avec PostgreSQL en production :
+```bash
+docker compose up -d --build
+```
+Consultez le guide complet [DEPLOYMENT.md](file:///home/josh-kaninda/Projects%20ece/todo_fac/DEPLOYMENT.md) pour la configuration avec nom de domaine et certificat SSL HTTPS Let's Encrypt.
+
+---
+
+## 📄 Dossier Institutionnel
+
+Consultez le [DOSSIER_PRESENTATION_ECE.md](file:///home/josh-kaninda/Projects%20ece/todo_fac/DOSSIER_PRESENTATION_ECE.md) contenant la proposition formelle, l'analyse d'impact et la stratégie de déploiement pilote à présenter à la Direction de l'ECE Paris.

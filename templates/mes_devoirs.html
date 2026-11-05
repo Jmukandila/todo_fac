@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Mes Devoirs{% endblock %}
+{% block title %}Mes projets{% endblock %}
 
 {% block content %}
 <div class="space-y-5 sm:space-y-6">
@@ -11,23 +11,23 @@
             <div class="flex items-center gap-2 text-xs font-semibold text-slate-500 mb-1">
                 <a href="{{ url_for('index') }}" class="hover:text-indigo-600 transition">Tableau de bord</a>
                 <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
-                <span class="text-indigo-600">Mes devoirs</span>
+                <span class="text-indigo-600">Mes projets</span>
             </div>
             <div class="flex items-center gap-2.5 sm:gap-3">
-                <h1 class="text-xl xs:text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Mes Devoirs</h1>
+                <h1 class="text-xl xs:text-2xl sm:text-3xl font-extrabold text-ece-navy tracking-tight">Mes projets</h1>
                 <span class="inline-flex items-center px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">
                     {{ projets|length }}
                 </span>
             </div>
             <p class="text-xs sm:text-sm text-slate-500 mt-1">
-                Travaux universitaires dont vous êtes le gestionnaire et l'administrateur.
+                Projets d'ingénierie dont vous êtes responsable.
             </p>
         </div>
 
         <a href="{{ url_for('creer_devoir') }}" 
            class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-md shadow-indigo-600/20 transition-all w-full sm:w-auto text-center active:scale-95">
             <i data-lucide="plus" class="w-4 h-4"></i>
-            <span>Nouveau devoir</span>
+            <span>Nouveau projet</span>
         </a>
     </div>
 
@@ -53,15 +53,15 @@
             <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl sm:rounded-3xl bg-indigo-50 text-indigo-600 mx-auto flex items-center justify-center mb-3 sm:mb-4 border border-indigo-100">
                 <i data-lucide="folder-plus" class="w-7 h-7 sm:w-8 sm:h-8"></i>
             </div>
-            <h3 class="text-sm sm:text-base font-bold text-slate-800">Aucun devoir créé pour l'instant</h3>
+            <h3 class="text-sm sm:text-base font-bold text-slate-800">Aucun projet créé pour l'instant</h3>
             <p class="text-xs sm:text-sm text-slate-500 mt-1 max-w-md mx-auto">
-                Vous n'avez pas encore créé de devoir. Initiez votre premier travail d'équipe dès maintenant.
+                Vous n'avez pas encore créé de projet. Lancez votre premier travail d'équipe dès maintenant.
             </p>
             <div class="mt-5 sm:mt-6">
                 <a href="{{ url_for('creer_devoir') }}" 
                    class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-md shadow-indigo-600/25 transition w-full sm:w-auto">
                     <i data-lucide="plus" class="w-4 h-4"></i>
-                    <span>Créer mon premier devoir</span>
+                    <span>Créer mon premier projet</span>
                 </a>
             </div>
         </div>
@@ -94,7 +94,8 @@
 
                         <!-- Action: Supprimer le devoir -->
                         <div class="shrink-0 flex items-center self-end sm:self-start">
-                            <form action="{{ url_for('supprimer_projet', projet_id=p.id) }}" method="POST" onsubmit="return confirm('Supprimer définitivement ce devoir ?');">
+                            <form action="{{ url_for('projects.supprimer_projet', projet_id=p.id) }}" method="POST" data-confirm-title="Supprimer le projet ?" data-confirm-message="Voulez-vous vraiment supprimer définitivement ce projet ? Cette action est irréversible." data-confirm-label="Supprimer">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                 <button type="submit" 
                                         class="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-600 hover:text-rose-700 bg-rose-50/70 hover:bg-rose-100 px-3 py-1.5 rounded-xl border border-rose-200/70 transition">
                                     <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
@@ -132,7 +133,7 @@
                         </a>
                     </div>
 
-                    <!-- Collaborateurs du devoir -->
+                    <!-- Collaborateurs du projet -->
                     <div class="mt-4 sm:mt-5 space-y-3 sm:space-y-4">
                         <div class="flex flex-col xs:flex-row xs:items-center xs:justify-between gap-2">
                             <p class="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-2">
@@ -151,7 +152,8 @@
 
                         <!-- Formulaire d'invitation rapide (repliable) -->
                         <div id="invite-box-{{ p.id }}" class="hidden bg-slate-50 p-3.5 sm:p-4 rounded-2xl border border-slate-200">
-                            <form action="{{ url_for('inviter_collaborateur', projet_id=p.id) }}" method="POST" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                            <form action="{{ url_for('collaborators.inviter_collaborateur', projet_id=p.id) }}" method="POST" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                 <div class="relative flex-grow">
                                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
                                         <i data-lucide="mail" class="w-4 h-4"></i>
@@ -159,13 +161,17 @@
                                     <input type="email" 
                                            name="email" 
                                            required 
-                                           placeholder="Adresse email du camarade..."
-                                           class="w-full pl-9 pr-4 py-2 text-base sm:text-xs rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-none">
+                                           placeholder="Adresse email du camarade (ex: prenom.nom@edu.ece.fr)..."
+                                           class="w-full pl-9 pr-4 py-2 text-base sm:text-xs rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-sky-500 outline-none">
                                 </div>
+                                <select name="role" class="px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white text-slate-700 outline-none">
+                                    <option value="membre">Membre</option>
+                                    <option value="tuteur">Tuteur</option>
+                                </select>
                                 <button type="submit" 
-                                        class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-xs transition">
+                                        class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-sky-600 hover:bg-sky-700 shadow-xs transition">
                                     <i data-lucide="send" class="w-3.5 h-3.5"></i>
-                                    <span>Envoyer</span>
+                                    <span>Inviter</span>
                                 </button>
                             </form>
                             <p class="text-[11px] text-slate-400 mt-1.5">Un e-mail d'invitation automatique sera envoyé.</p>
@@ -174,7 +180,7 @@
                         <!-- Grille des membres / invitations -->
                         {% if not p.invitations %}
                             <div class="p-3.5 sm:p-4 rounded-xl sm:rounded-2xl bg-slate-50 border border-slate-100 text-center">
-                                <p class="text-xs text-slate-500">Aucun collaborateur invité sur ce devoir pour l'instant.</p>
+                                <p class="text-xs text-slate-500">Aucun collaborateur invité sur ce projet pour l'instant.</p>
                                 <button onclick="document.getElementById('invite-box-{{ p.id }}').classList.remove('hidden');" 
                                         class="mt-1 text-xs font-bold text-indigo-600 hover:underline">
                                     + Ajouter un camarade
@@ -212,15 +218,17 @@
                                                     Attente
                                                 </span>
                                                 <!-- Bouton relancer invitation -->
-                                                <form action="{{ url_for('relancer_invitation', invit_id=invit.id) }}" method="POST" title="Renvoyer l'e-mail">
-                                                    <button type="submit" class="p-1.5 text-slate-400 hover:text-indigo-600 rounded-lg hover:bg-slate-200/60 transition active:scale-95" aria-label="Relancer invitation">
+                                                <form action="{{ url_for('collaborators.relancer_invitation', invit_id=invit.id) }}" method="POST" title="Renvoyer l'e-mail">
+                                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                    <button type="submit" class="p-1.5 text-slate-400 hover:text-sky-700 rounded-lg hover:bg-slate-200/60 transition active:scale-95" aria-label="Relancer invitation">
                                                         <i data-lucide="repeat" class="w-3.5 h-3.5"></i>
                                                     </button>
                                                 </form>
                                             {% endif %}
 
                                             <!-- Bouton supprimer/retirer collaborateur -->
-                                            <form action="{{ url_for('supprimer_collaborateur', invit_id=invit.id) }}" method="POST" onsubmit="return confirm('Retirer ce collaborateur du projet ?');" title="Retirer du devoir">
+                                            <form action="{{ url_for('collaborators.supprimer_collaborateur', invit_id=invit.id) }}" method="POST" data-confirm-title="Retirer le collaborateur ?" data-confirm-message="Voulez-vous vraiment retirer ce collaborateur du projet ?" data-confirm-label="Retirer" title="Retirer du projet">
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                                 <button type="submit" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition active:scale-95" aria-label="Supprimer collaborateur">
                                                     <i data-lucide="trash" class="w-3.5 h-3.5"></i>
                                                 </button>
