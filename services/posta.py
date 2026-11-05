@@ -37,6 +37,7 @@ def _send_email(destinataires, subject, text_content, html_content):
         "Authorization": f"Bearer {api_key}",
         "Content-Type": "application/json",
     }
+    headers["Authorization"] = f"Bearer {api_key}"
 
     try:
         response = requests.post(api_url, json=payload, headers=headers, timeout=10)
@@ -102,6 +103,57 @@ def send_activation_email(
     sent = _send_email([destinataire_email], subject, text_content, html_content)
     if sent:
         logger.info("[POSTA] E-mail d'activation envoyé à %s", destinataire_email)
+    return sent
+
+
+def send_password_reset_email(
+    destinataire_email,
+    nom,
+    reset_url,
+    logo_url,
+    expiry_minutes=30,
+    debug=False,
+):
+    """Send an ECE-branded, single-use password reset link."""
+    subject = "ECE Paris - Réinitialisation de votre mot de passe"
+    text_content = (
+        f"Bonjour {nom},\n\n"
+        "Une demande de réinitialisation du mot de passe de votre compte ECE Project Hub a été reçue.\n"
+        f"Utilisez ce lien dans les {expiry_minutes} prochaines minutes : {reset_url}\n\n"
+        "Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail."
+    )
+    html_content = f"""<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head>
+<body style="margin:0;padding:32px 16px;background:#f2f7f7;font-family:Arial,Helvetica,sans-serif;color:#183337">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;margin:0 auto;background:#fff;border:1px solid #dce9e9;border-radius:16px">
+    <tr><td style="padding:28px 28px 20px;border-bottom:3px solid #007179;text-align:center">
+      <img src="{escape(logo_url, quote=True)}" alt="ECE Paris" width="220" style="display:block;width:220px;max-width:100%;height:auto;margin:0 auto">
+      <p style="margin:12px 0 0;color:#007179;font-size:11px;font-weight:bold;letter-spacing:2px">PROJECT HUB</p>
+    </td></tr>
+    <tr><td style="padding:28px">
+      <p style="margin:0 0 12px;font-size:16px">Bonjour {escape(nom)},</p>
+      <h1 style="margin:0 0 12px;color:#00545b;font-size:22px">Réinitialisez votre mot de passe</h1>
+      <p style="margin:0 0 22px;color:#536a6d;font-size:15px;line-height:1.6">Une demande de modification du mot de passe de votre compte a été reçue. Le lien ci-dessous est à usage unique et expire dans {expiry_minutes} minutes.</p>
+      <p style="margin:0 0 18px;text-align:center">
+        <a href="{escape(reset_url, quote=True)}" style="display:inline-block;padding:12px 20px;border-radius:8px;background:#007179;color:#fff;text-decoration:none;font-weight:bold">Choisir un nouveau mot de passe</a>
+      </p>
+      <p style="margin:0 0 12px;color:#718487;font-size:12px;line-height:1.6">Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :<br><a href="{escape(reset_url, quote=True)}" style="color:#007179;word-break:break-all">{escape(reset_url)}</a></p>
+      <p style="margin:18px 0 0;color:#718487;font-size:12px;line-height:1.6">Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail. Votre mot de passe ne sera pas modifié.</p>
+    </td></tr>
+    <tr><td style="padding:16px 28px;border-top:1px solid #e8eeee;color:#718487;font-size:12px;text-align:center">ECE Paris · École d'ingénieurs · ECE Project Hub</td></tr>
+  </table>
+</body>
+</html>"""
+
+    if not os.environ.get("POSTA_API_KEY", POSTA_API_KEY).strip() and debug:
+        logger.info("[POSTA DEV MOCK] Demande de réinitialisation émise.")
+        logger.info("[POSTA DEV MOCK] Lien de réinitialisation : %s", reset_url)
+        return True
+
+    sent = _send_email([destinataire_email], subject, text_content, html_content)
+    if sent:
+        logger.info("[POSTA] E-mail de réinitialisation envoyé.")
     return sent
 
 

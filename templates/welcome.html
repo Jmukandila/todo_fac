@@ -73,6 +73,7 @@
                 <label for="password">Mot de passe</label>
                 <input id="password" name="password" type="password" autocomplete="current-password" required
                        placeholder="Votre mot de passe">
+                <a class="ece-public-forgot" href="{{ url_for('auth.demander_reinitialisation_mot_de_passe') }}">Mot de passe oublié ?</a>
                 <label class="ece-public-remember">
                     <input type="checkbox" name="remember" value="1">
                     <span>Rester connecté</span>

@@ -13,6 +13,8 @@ class Config:
     ACTIVATION_CODE_TTL_MINUTES = 10
     ACTIVATION_CODE_MAX_ATTEMPTS = 5
     ACTIVATION_RESEND_COOLDOWN_SECONDS = 60
+    PASSWORD_RESET_TOKEN_TTL_MINUTES = 30
+    PASSWORD_RESET_RESEND_COOLDOWN_SECONDS = 60
 
     # Domaines autorisés (si activé, seuls ces emails peuvent s'inscrire)
     # Par défaut à False pour permettre le test libre, activable via RESTRICT_EMAIL_DOMAIN=True

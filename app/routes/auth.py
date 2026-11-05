@@ -5,8 +5,10 @@ from datetime import datetime, timedelta, timezone
 
 from flask import Blueprint, current_app, flash, redirect, render_template, request, url_for
 from flask_login import login_user, logout_user, login_required, current_user
-from app.models import db, User
-from services.posta import send_activation_email
+from app.models import db, Invitation, JournalActivite, Projet, Tache, User
+from sqlalchemy import update
+from sqlalchemy.exc import SQLAlchemyError
+from services.posta import send_activation_email, send_password_reset_email
 
 auth_bp = Blueprint("auth", __name__)
 
@@ -14,6 +16,12 @@ auth_bp = Blueprint("auth", __name__)
 def _activation_digest(user_id, code):
     secret = str(current_app.secret_key).encode("utf-8")
     payload = f"ece-email-activation:{user_id}:{code}".encode("utf-8")
+    return hmac.new(secret, payload, hashlib.sha256).hexdigest()
+
+
+def _password_reset_digest(user_id, token):
+    secret = str(current_app.secret_key).encode("utf-8")
+    payload = f"ece-password-reset:{user_id}:{token}".encode("utf-8")
     return hmac.new(secret, payload, hashlib.sha256).hexdigest()
 
 
@@ -54,6 +62,15 @@ def _activation_cooldown_remaining(user):
     sent_at = _as_utc(user.activation_sent_at)
     elapsed = (datetime.now(timezone.utc) - sent_at).total_seconds()
     cooldown = current_app.config["ACTIVATION_RESEND_COOLDOWN_SECONDS"]
+    return max(0, cooldown - elapsed)
+
+
+def _password_reset_cooldown_remaining(user):
+    if not user.password_reset_sent_at:
+        return 0
+    sent_at = _as_utc(user.password_reset_sent_at)
+    elapsed = (datetime.now(timezone.utc) - sent_at).total_seconds()
+    cooldown = current_app.config["PASSWORD_RESET_RESEND_COOLDOWN_SECONDS"]
     return max(0, cooldown - elapsed)
 
 
@@ -247,6 +264,104 @@ def login():
     return render_template("login.html")
 
 
+@auth_bp.route("/mot-de-passe-oublie", methods=["GET", "POST"])
+def demander_reinitialisation_mot_de_passe():
+    if current_user.is_authenticated:
+        return redirect(url_for("projects.index"))
+
+    generic_message = (
+        "Si cette adresse correspond à un compte actif, "
+        "un lien de réinitialisation sera envoyé."
+    )
+    if request.method == "POST":
+        email = request.form.get("email", "").strip().lower()
+        user = User.query.filter_by(email=email).first()
+
+        if user and user.password_hash and user.email_verified:
+            if _password_reset_cooldown_remaining(user) == 0:
+                token = secrets.token_urlsafe(32)
+                now = datetime.now(timezone.utc)
+                expiry_minutes = current_app.config["PASSWORD_RESET_TOKEN_TTL_MINUTES"]
+                user.password_reset_token_hash = _password_reset_digest(user.id, token)
+                user.password_reset_expires_at = now + timedelta(minutes=expiry_minutes)
+                user.password_reset_sent_at = now
+                db.session.commit()
+
+                reset_url = url_for(
+                    "auth.reinitialiser_mot_de_passe",
+                    user_id=user.id,
+                    token=token,
+                    _external=True,
+                )
+                logo_url = url_for(
+                    "static", filename="images/ece-paris-wordmark.png", _external=True
+                )
+                sent = send_password_reset_email(
+                    destinataire_email=user.email,
+                    nom=user.nom,
+                    reset_url=reset_url,
+                    logo_url=logo_url,
+                    expiry_minutes=expiry_minutes,
+                    debug=current_app.debug,
+                )
+                if not sent:
+                    user.password_reset_token_hash = None
+                    user.password_reset_expires_at = None
+                    user.password_reset_sent_at = None
+                    db.session.commit()
+                    current_app.logger.error(
+                        "Password reset email could not be sent for user id %s.", user.id
+                    )
+
+        flash(generic_message, "success")
+        return redirect(url_for("auth.demander_reinitialisation_mot_de_passe"))
+
+    return render_template("request_password_reset.html")
+
+
+@auth_bp.route(
+    "/reinitialiser-mot-de-passe/<int:user_id>/<token>", methods=["GET", "POST"]
+)
+def reinitialiser_mot_de_passe(user_id, token):
+    if current_user.is_authenticated:
+        return redirect(url_for("projects.index"))
+
+    user = db.session.get(User, user_id)
+    if (
+        not user
+        or not user.password_hash
+        or not user.email_verified
+        or not user.password_reset_token_hash
+        or not user.password_reset_expires_at
+        or _as_utc(user.password_reset_expires_at) <= datetime.now(timezone.utc)
+        or not hmac.compare_digest(
+            user.password_reset_token_hash, _password_reset_digest(user.id, token)
+        )
+    ):
+        flash("Ce lien de réinitialisation est invalide ou a expiré. Demandez-en un nouveau.", "error")
+        return redirect(url_for("auth.demander_reinitialisation_mot_de_passe"))
+
+    if request.method == "POST":
+        password = request.form.get("password", "")
+        confirm_password = request.form.get("confirm_password", "")
+        if len(password) < 8:
+            flash("Le nouveau mot de passe doit contenir au moins 8 caractères.", "error")
+            return render_template("reset_password.html", token=token, user_id=user_id), 400
+        if password != confirm_password:
+            flash("Les mots de passe ne correspondent pas.", "error")
+            return render_template("reset_password.html", token=token, user_id=user_id), 400
+
+        user.set_password(password)
+        user.password_reset_token_hash = None
+        user.password_reset_expires_at = None
+        user.password_reset_sent_at = None
+        db.session.commit()
+        flash("Votre mot de passe a été modifié. Vous pouvez maintenant vous connecter.", "success")
+        return redirect(url_for("auth.login"))
+
+    return render_template("reset_password.html", token=token, user_id=user_id)
+
+
 @auth_bp.route("/logout")
 @login_required
 def logout():
@@ -271,4 +386,102 @@ def profil():
         flash("Vos informations de profil ont été mises à jour.", "success")
         return redirect(url_for("auth.profil"))
 
-    return render_template("profil.html")
+    owned_projects_count = Projet.query.filter_by(admin_id=current_user.id).count()
+    return render_template("profil.html", owned_projects_count=owned_projects_count)
+
+
+@auth_bp.route("/supprimer-compte", methods=["POST"])
+@login_required
+def supprimer_compte():
+    user = db.session.get(User, current_user.id)
+    if not user:
+        logout_user()
+        flash("Ce compte n'existe plus.", "warning")
+        return redirect(url_for("projects.index"))
+
+    password = request.form.get("password", "")
+    if not user.check_password(password):
+        flash("Le mot de passe est incorrect. Le compte n'a pas été supprimé.", "error")
+        return redirect(url_for("auth.profil"))
+
+    owned_project_ids = {
+        project_id
+        for (project_id,) in db.session.query(Projet.id).filter_by(admin_id=user.id).all()
+    }
+    recipient = None
+    recipient_email = request.form.get("transfer_email", "").strip().lower()
+
+    if owned_project_ids:
+        if not recipient_email:
+            flash("Indiquez l'adresse e-mail du compte qui reprendra vos projets.", "error")
+            return redirect(url_for("auth.profil"))
+        recipient = User.query.filter_by(email=recipient_email).first()
+        allowed_domains = current_app.config.get(
+            "ALLOWED_EMAIL_DOMAINS", ["edu.ece.fr", "ece.fr", "omneseducation.com"]
+        )
+        recipient_domain = recipient_email.rsplit("@", 1)[-1] if "@" in recipient_email else ""
+        if (
+            not recipient
+            or recipient.id == user.id
+            or not recipient.email_verified
+            or not recipient.password_hash
+            or recipient_domain not in allowed_domains
+        ):
+            flash(
+                "L'adresse doit appartenir à un autre compte ECE vérifié et actif.",
+                "error",
+            )
+            return redirect(url_for("auth.profil"))
+
+    try:
+        if recipient:
+            db.session.execute(
+                update(Projet)
+                .where(Projet.admin_id == user.id)
+                .values(admin_id=recipient.id)
+            )
+
+            Invitation.query.filter(
+                Invitation.projet_id.in_(owned_project_ids),
+                Invitation.user_id == recipient.id,
+            ).delete(synchronize_session=False)
+
+        created_tasks = Tache.query.filter_by(createur_id=user.id).all()
+        for task in created_tasks:
+            if recipient and task.projet_id in owned_project_ids:
+                task.createur_id = recipient.id
+            else:
+                project_admin_id = db.session.query(Projet.admin_id).filter_by(
+                    id=task.projet_id
+                ).scalar()
+                if project_admin_id is not None:
+                    task.createur_id = project_admin_id
+
+        Tache.query.filter_by(assigne_a_id=user.id).update(
+            {Tache.assigne_a_id: None}, synchronize_session=False
+        )
+        Invitation.query.filter_by(user_id=user.id).delete(synchronize_session=False)
+        JournalActivite.query.filter_by(user_id=user.id).delete(synchronize_session=False)
+
+        db.session.delete(user)
+        db.session.commit()
+    except SQLAlchemyError:
+        db.session.rollback()
+        current_app.logger.exception("Account deletion failed for user id %s", user.id)
+        flash("La suppression du compte a échoué. Réessayez ou contactez le support.", "error")
+        return redirect(url_for("auth.profil"))
+
+    transferred_count = len(owned_project_ids)
+    deleted_email = user.email
+    logout_user()
+    if transferred_count:
+        project_label = "projet" if transferred_count == 1 else "projets"
+        flash(
+            f"Le compte {deleted_email} a été supprimé. "
+            f"{transferred_count} {project_label} "
+            f"{'a été transféré' if transferred_count == 1 else 'ont été transférés'} à {recipient.email}.",
+            "info",
+        )
+    else:
+        flash(f"Le compte {deleted_email} a été supprimé.", "info")
+    return redirect(url_for("projects.index"))

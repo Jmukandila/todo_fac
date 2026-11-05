@@ -75,5 +75,57 @@
             </div>
         </form>
     </div>
+
+    <section class="rounded-2xl border border-rose-200 bg-rose-50/60 p-5 sm:p-6" aria-labelledby="delete-account-title">
+        <div class="flex items-start gap-3">
+            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-rose-100 text-rose-700">
+                <i data-lucide="user-round-x" class="h-5 w-5" aria-hidden="true"></i>
+            </span>
+            <div class="min-w-0">
+                <h2 id="delete-account-title" class="font-bold text-rose-900">Suppression du compte</h2>
+                <p class="mt-1 text-sm leading-relaxed text-rose-800/80">
+                    Cette action est définitive. Votre profil et vos accès seront supprimés.
+                    {% if owned_projects_count %}
+                        Vos {{ owned_projects_count }} projet{% if owned_projects_count > 1 %}s{% endif %} seront conservés et transférés au compte ECE vérifié que vous indiquerez.
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+
+        <form action="{{ url_for('auth.supprimer_compte') }}" method="POST"
+              data-confirm-title="Supprimer définitivement votre compte ?"
+              data-confirm-message="{% if owned_projects_count %}Cette action est irréversible. Votre compte sera supprimé et vos {{ owned_projects_count }} projet{% if owned_projects_count > 1 %}s{% endif %} transféré{% if owned_projects_count > 1 %}s{% endif %} au compte ECE indiqué.{% else %}Cette action est irréversible. Votre compte et vos accès seront supprimés.{% endif %}"
+              data-confirm-label="Supprimer mon compte"
+              class="mt-5 space-y-4">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            {% if owned_projects_count %}
+                <div>
+                    <label for="transfer_email" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-rose-900">
+                        E-mail ECE du nouveau responsable
+                    </label>
+                    <input id="transfer_email" name="transfer_email" type="email" required autocomplete="email"
+                           placeholder="prenom.nom@edu.ece.fr"
+                           class="w-full rounded-xl border border-rose-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none focus:border-rose-400 focus:ring-2 focus:ring-rose-200">
+                    <p class="mt-1 text-xs text-rose-800/70">Le compte doit déjà exister, être vérifié et utiliser une adresse institutionnelle ECE.</p>
+                </div>
+            {% endif %}
+
+            <div>
+                <label for="delete_password" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-rose-900">
+                    Confirmez avec votre mot de passe
+                </label>
+                <input id="delete_password" name="password" type="password" required autocomplete="current-password"
+                       class="w-full rounded-xl border border-rose-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none focus:border-rose-400 focus:ring-2 focus:ring-rose-200">
+            </div>
+
+            <div class="flex justify-end">
+                <button type="submit" class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-rose-300 bg-white px-4 py-2.5 text-sm font-bold text-rose-700 transition hover:border-rose-500 hover:bg-rose-700 hover:text-white">
+                    <i data-lucide="trash-2" class="h-4 w-4" aria-hidden="true"></i>
+                    Supprimer mon compte
+                </button>
+            </div>
+        </form>
+    </section>
 </div>
 {% endblock %}

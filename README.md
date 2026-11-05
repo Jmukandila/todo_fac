@@ -14,7 +14,9 @@ Application web institutionnelle conçue pour les élèves-ingénieurs et enseig
 - **Journal d'Activité (Audit Trail)** : Historique horodaté des actions pour une transparence totale au sein de l'équipe.
 - **Sécurité & Intégration ECE** : Protection CSRF globale, validation stricte, architecture prête pour le SSO Microsoft 365 (Entra ID).
 - **Activation des comptes** : Code de confirmation envoyé par e-mail, valable 10 minutes, avec limitation des tentatives et renvoi temporisé.
+- **Réinitialisation du mot de passe** : Lien ECE à usage unique, envoyé par e-mail et valable 30 minutes.
 - **Accueil public ECE** : Page de bienvenue avec accès direct à la connexion, adaptée aux mobiles.
+- **Suppression du compte** : Suppression après confirmation du mot de passe ; les projets administrés sont transférés à un autre compte ECE vérifié choisi par l'utilisateur.
 
 ---
 
@@ -57,6 +59,8 @@ todo_fac/
 │   ├── profil.html             # Profil étudiant & choix de promo/majeure
 │   ├── welcome.html            # Accueil public et connexion
 │   ├── activate.html           # Confirmation de l'adresse e-mail
+│   ├── request_password_reset.html # Demande de réinitialisation
+│   ├── reset_password.html     # Choix du nouveau mot de passe
 │   ├── login.html              # Connexion standard
 │   └── register.html           # Inscription avec choix promo/majeure
 ├── Dockerfile                  # Image Docker de production (non-root appuser)
@@ -92,6 +96,8 @@ todo_fac/
 ### Activation et e-mails
 
 Après l'inscription, un code à 6 chiffres est envoyé à l'adresse saisie. Il expire au bout de 10 minutes ; cinq codes incorrects au maximum sont acceptés par code, et un délai d'une minute s'applique entre deux renvois.
+
+Depuis la connexion, le lien « Mot de passe oublié ? » envoie un lien de réinitialisation à usage unique, valable 30 minutes. La réponse affichée ne révèle pas si l'adresse existe. En développement sans clé Posta, le lien de test est écrit dans les journaux locaux de l'application.
 
 Configurez l'envoi réel dans le fichier `.env` avec `POSTA_API_KEY`, `POSTA_API_URL` et `POSTA_FROM_EMAIL` (voir `.env.example`). En développement, sans clé Posta, le code est simulé et inscrit dans les journaux de l'application ; en production, une clé Posta est nécessaire pour envoyer le message.
 

@@ -944,6 +944,18 @@ textarea:focus {
     line-height: 1.6;
 }
 
+.ece-public-forgot {
+    justify-self: end;
+    color: var(--ece-blue);
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.ece-public-forgot:hover {
+    text-decoration: underline;
+}
+
 .ece-activation-form {
     text-align: left;
     margin-top: 1.35rem;

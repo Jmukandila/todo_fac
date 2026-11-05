@@ -112,7 +112,12 @@
                     </div>
 
                     <div>
-                        <label for="password" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Mot de passe</label>
+                        <div class="mb-1.5 flex items-center justify-between gap-2">
+                            <label for="password" class="block text-xs font-bold uppercase tracking-wider text-slate-600">Mot de passe</label>
+                            <a href="{{ url_for('auth.demander_reinitialisation_mot_de_passe') }}" class="text-[11px] font-bold text-ece-blue hover:underline">
+                                Mot de passe oublié ?
+                            </a>
+                        </div>
                         <div class="relative">
                             <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                                 <i data-lucide="lock" class="w-4 h-4"></i>

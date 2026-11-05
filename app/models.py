@@ -23,6 +23,9 @@ class User(UserMixin, db.Model):
     activation_expires_at = db.Column(db.DateTime(timezone=True), nullable=True)
     activation_attempts = db.Column(db.Integer, nullable=False, default=0, server_default=text("0"))
     activation_sent_at = db.Column(db.DateTime(timezone=True), nullable=True)
+    password_reset_token_hash = db.Column(db.String(64), nullable=True)
+    password_reset_expires_at = db.Column(db.DateTime(timezone=True), nullable=True)
+    password_reset_sent_at = db.Column(db.DateTime(timezone=True), nullable=True)
 
     # Relations
     projets_administres = db.relationship(
@@ -211,6 +214,12 @@ def safe_migrate_schema(engine):
                 conn.execute(text("ALTER TABLE user ADD COLUMN activation_attempts INTEGER NOT NULL DEFAULT 0"))
             if "activation_sent_at" not in user_cols:
                 conn.execute(text("ALTER TABLE user ADD COLUMN activation_sent_at TIMESTAMP"))
+            if "password_reset_token_hash" not in user_cols:
+                conn.execute(text("ALTER TABLE user ADD COLUMN password_reset_token_hash VARCHAR(64)"))
+            if "password_reset_expires_at" not in user_cols:
+                conn.execute(text("ALTER TABLE user ADD COLUMN password_reset_expires_at TIMESTAMP"))
+            if "password_reset_sent_at" not in user_cols:
+                conn.execute(text("ALTER TABLE user ADD COLUMN password_reset_sent_at TIMESTAMP"))
 
     # Mises à jour de la table 'projet'
     if "projet" in existing_tables:
