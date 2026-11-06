@@ -1,5 +1,22 @@
 {% extends "base.html" %}
 
+{% macro task_assignment_state(t) %}
+    {% if t.statut_affectation == 'en_attente' %}
+        <div class="flex flex-wrap items-center gap-2 rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-xs">
+            <span class="font-semibold text-amber-800">Affectation en attente de réponse</span>
+            {% if t.assigne_a_id == current_user.id %}
+                <form action="{{ url_for('tasks.repondre_affectation', tache_id=t.id) }}" method="POST" class="flex gap-2">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button name="decision" value="accepte" class="font-bold text-emerald-700 hover:underline">Accepter</button>
+                    <button name="decision" value="refuse" class="font-bold text-rose-700 hover:underline">Décliner</button>
+                </form>
+            {% endif %}
+        </div>
+    {% elif t.statut_affectation == 'refuse' %}
+        <span class="inline-flex rounded-lg bg-rose-50 border border-rose-200 px-2.5 py-1 text-[11px] font-semibold text-rose-700">Affectation déclinée</span>
+    {% endif %}
+{% endmacro %}
+
 {% block title %}{{ projet.titre }} &bull; ECE Project Hub{% endblock %}
 
 {% block content %}
@@ -155,6 +172,190 @@
         </div>
     </div>
 
+    <section class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 p-5 sm:p-7 shadow-xs space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+                <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="book-open-check" class="w-5 h-5 text-sky-600"></i>
+                    Sujet, étapes et remises
+                </h2>
+                <p class="text-xs text-slate-500 mt-1">Les versions, dates de dépôt et retours du tuteur restent consultables par l’équipe.</p>
+            </div>
+        </div>
+
+        {% if projet.brief_storage_name %}
+            <div class="rounded-xl border border-sky-100 bg-sky-50/50 p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-900">Sujet du projet</h3>
+                        <p class="text-xs text-slate-600">{{ projet.brief_filename }}{% if projet.brief_uploaded_at %} · ajouté le {{ projet.brief_uploaded_at.strftime('%d/%m/%Y') }}{% endif %}</p>
+                    </div>
+                    <a href="{{ url_for('projects.fichier_projet', storage_name=projet.brief_storage_name, download=1) }}"
+                       class="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-2 text-xs font-bold text-sky-800 border border-sky-200">
+                        <i data-lucide="download" class="w-4 h-4"></i> Télécharger le document
+                    </a>
+                </div>
+                {% if projet.brief_filename.lower().endswith('.pdf') %}
+                    <iframe src="{{ url_for('projects.fichier_projet', storage_name=projet.brief_storage_name) }}"
+                            title="Aperçu du sujet {{ projet.titre }}"
+                            class="w-full h-[420px] rounded-lg border border-slate-200 bg-white"></iframe>
+                {% endif %}
+            </div>
+        {% elif projet.brief_url %}
+            <div class="rounded-xl border border-sky-100 bg-sky-50/50 p-4 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h3 class="text-sm font-bold text-slate-900">Sujet du projet</h3>
+                    <p class="text-xs text-slate-600">Le lien s’ouvre dans l’application correspondante.</p>
+                </div>
+                <a href="{{ projet.brief_url }}" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center gap-1.5 rounded-lg bg-sky-700 px-3 py-2 text-xs font-bold text-white">
+                    <i data-lucide="external-link" class="w-4 h-4"></i> Ouvrir le sujet
+                </a>
+            </div>
+        {% else %}
+            <div class="rounded-xl border border-dashed border-slate-300 p-4 text-xs text-slate-500">
+                Aucun sujet n’a été ajouté.
+            </div>
+        {% endif %}
+
+        {% if is_admin %}
+            <form action="{{ url_for('projects.ajouter_etape', projet_id=projet.id) }}" method="POST"
+                  class="grid grid-cols-1 md:grid-cols-4 gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div>
+                    <label for="nouvelle_etape" class="block text-[10px] font-bold uppercase text-slate-600 mb-1">Nouvelle étape</label>
+                    <input id="nouvelle_etape" name="titre" required maxlength="150" placeholder="Ex. Prototype"
+                           class="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs">
+                </div>
+                <div class="md:col-span-2">
+                    <label for="consigne_etape" class="block text-[10px] font-bold uppercase text-slate-600 mb-1">Consigne / livrable attendu</label>
+                    <input id="consigne_etape" name="consigne" placeholder="Questions, critères d’évaluation..."
+                           class="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs">
+                </div>
+                <div class="flex items-end gap-2">
+                    <input name="date_echeance" type="date" aria-label="Date limite de l’étape"
+                           class="min-w-0 flex-1 rounded-lg border border-slate-200 px-2 py-2 text-xs">
+                    <button class="rounded-lg bg-sky-700 px-3 py-2 text-xs font-bold text-white" type="submit">Ajouter</button>
+                </div>
+            </form>
+        {% endif %}
+
+        {% if etapes %}
+            <div class="space-y-4">
+                {% for etape in etapes %}
+                    {% set derniere = etape.derniere_version %}
+                    <article class="rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h3 class="font-bold text-slate-900">{{ loop.index }}. {{ etape.titre }}</h3>
+                                    {% if etape.statut == 'valide' %}
+                                        <span class="rounded-full bg-emerald-100 px-2.5 py-1 text-[10px] font-bold text-emerald-800">Validée</span>
+                                    {% elif etape.statut == 'en_revue' %}
+                                        <span class="rounded-full bg-purple-100 px-2.5 py-1 text-[10px] font-bold text-purple-800">À relire</span>
+                                    {% elif etape.statut == 'correction' %}
+                                        <span class="rounded-full bg-rose-100 px-2.5 py-1 text-[10px] font-bold text-rose-800">Correction demandée</span>
+                                    {% elif etape.statut == 'brouillon' or etape.statut == 'en_cours' %}
+                                        <span class="rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-bold text-amber-800">En cours</span>
+                                    {% else %}
+                                        <span class="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-bold text-slate-700">À faire</span>
+                                    {% endif %}
+                                    {% if etape.en_retard %}
+                                        <span class="rounded-full bg-rose-100 px-2.5 py-1 text-[10px] font-bold text-rose-800">En retard</span>
+                                    {% endif %}
+                                </div>
+                                {% if etape.date_echeance %}
+                                    <p class="text-[11px] text-slate-500 mt-1">Échéance : {{ etape.date_echeance.strftime('%d/%m/%Y') }}</p>
+                                {% endif %}
+                                {% if etape.consigne %}
+                                    <p class="text-xs text-slate-600 mt-2 whitespace-pre-line">{{ etape.consigne }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        {% if etape.rendus %}
+                            <div class="space-y-3 border-l-2 border-slate-100 pl-3 sm:pl-4">
+                                {% for rendu in etape.rendus|reverse %}
+                                    <div class="rounded-xl bg-slate-50 p-3 space-y-2">
+                                        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                                            <span class="font-bold text-slate-800">Version {{ rendu.numero }} · {{ rendu.auteur.nom }}</span>
+                                            <span class="text-slate-500">{{ rendu.date_creation.strftime('%d/%m/%Y à %H:%M') }} ·
+                                                {% if rendu.statut == 'soumis' %}Soumise pour relecture
+                                                {% elif rendu.statut == 'valide' %}Validée
+                                                {% elif rendu.statut == 'correction' %}Correction demandée
+                                                {% else %}Brouillon{% endif %}
+                                            </span>
+                                        </div>
+                                        <div class="flex flex-wrap gap-3 text-xs">
+                                            {% if rendu.stockage_fichier %}
+                                                <a class="font-semibold text-sky-700 underline" href="{{ url_for('projects.fichier_projet', storage_name=rendu.stockage_fichier) }}">{{ rendu.nom_fichier }}</a>
+                                            {% endif %}
+                                            {% if rendu.lien_externe %}
+                                                <a class="font-semibold text-sky-700 underline" href="{{ rendu.lien_externe }}" target="_blank" rel="noopener noreferrer">Ouvrir le lien du rendu</a>
+                                            {% endif %}
+                                        </div>
+                                        {% if rendu.reponse %}
+                                            <p class="text-xs text-slate-700 whitespace-pre-line">{{ rendu.reponse }}</p>
+                                        {% endif %}
+                                        {% if rendu.commentaire_tuteur %}
+                                            <div class="rounded-lg border border-purple-100 bg-purple-50 p-3">
+                                                <p class="text-[10px] font-bold uppercase text-purple-800">
+                                                    Retour de {{ rendu.relecteur.nom if rendu.relecteur else 'l’équipe pédagogique' }}
+                                                    {% if rendu.date_relecture %} · {{ rendu.date_relecture.strftime('%d/%m/%Y à %H:%M') }}{% endif %}
+                                                </p>
+                                                <p class="text-xs text-purple-950 mt-1 whitespace-pre-line">{{ rendu.commentaire_tuteur }}</p>
+                                            </div>
+                                        {% endif %}
+                                        {% if (is_admin or role == 'tuteur') and rendu.statut == 'soumis' and derniere.id == rendu.id %}
+                                            <form action="{{ url_for('projects.relire_rendu', rendu_id=rendu.id) }}" method="POST" class="grid grid-cols-1 sm:grid-cols-[1fr_auto_auto] gap-2 pt-2">
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                <textarea name="commentaire" required rows="2" placeholder="Retour pédagogique ou justification de validation..."
+                                                          class="min-w-0 rounded-lg border border-slate-200 px-3 py-2 text-xs"></textarea>
+                                                <button name="decision" value="correction" class="rounded-lg bg-amber-100 px-3 py-2 text-xs font-bold text-amber-900" type="submit">Demander une correction</button>
+                                                <button name="decision" value="valider" class="rounded-lg bg-emerald-600 px-3 py-2 text-xs font-bold text-white" type="submit">Valider l’étape</button>
+                                            </form>
+                                        {% endif %}
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        {% if role != 'tuteur' and etape.id == etape_active_id %}
+                            <form action="{{ url_for('projects.enregistrer_rendu', etape_id=etape.id) }}" method="POST"
+                                  enctype="multipart/form-data" class="rounded-xl border border-sky-100 bg-sky-50/40 p-3 sm:p-4 space-y-3">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <p class="text-xs font-bold text-slate-800">{% if derniere %}Déposer une nouvelle version{% else %}Déposer le travail de l’équipe{% endif %}</p>
+                                <textarea name="reponse" rows="2" placeholder="Réponse aux questions ou synthèse (facultatif si un fichier ou un lien est fourni)..."
+                                          class="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs"></textarea>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                    <input type="file" name="fichier" accept=".pdf,.doc,.docx,.jpg,.jpeg,.md,.png,.ppt,.pptx,.txt,.xls,.xlsx,.zip"
+                                           class="min-w-0 rounded-lg border border-slate-200 bg-white px-2 py-2 text-xs">
+                                    <input type="url" name="lien_externe" placeholder="Lien Git, prototype ou document"
+                                           class="min-w-0 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs">
+                                </div>
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <span class="text-[10px] text-slate-500">Fichier, lien ou réponse · 20 Mo maximum par requête</span>
+                                    <div class="flex gap-2">
+                                        <button type="submit" name="action" value="brouillon" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700">Enregistrer brouillon</button>
+                                        <button type="submit" name="action" value="soumettre" class="rounded-lg bg-sky-700 px-3 py-2 text-xs font-bold text-white">Soumettre à la relecture</button>
+                                    </div>
+                                </div>
+                            </form>
+                        {% elif role != 'tuteur' and etape.statut == 'valide' %}
+                            <p class="rounded-xl bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800">Étape validée par l’équipe pédagogique.</p>
+                        {% elif role != 'tuteur' %}
+                            <p class="rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-600">Cette étape s’ouvrira après validation de l’étape précédente.</p>
+                        {% endif %}
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="rounded-xl border border-dashed border-slate-300 p-5 text-center text-xs text-slate-500">
+                Aucune étape n’a encore été définie pour ce projet.
+            </div>
+        {% endif %}
+    </section>
+
     <!-- 1. Barre de Progression Globale du Projet -->
     <div class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 p-5 sm:p-7 shadow-xs space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
@@ -225,8 +426,8 @@
                     <i data-lucide="users" class="w-4 h-4"></i>
                 </div>
                 <div>
-                    <h2 class="text-sm sm:text-base font-bold text-slate-900">Membres &amp; Implication dans l'équipe</h2>
-                    <p class="text-[11px] sm:text-xs text-slate-500">Répartition des tâches et engagement de chaque étudiant</p>
+                    <h2 class="text-sm sm:text-base font-bold text-slate-900">Activité vérifiable par membre</h2>
+                    <p class="text-[11px] sm:text-xs text-slate-500">Tâches assignées, rendus déposés, retours reçus et dernière mise à jour</p>
                 </div>
             </div>
         </div>
@@ -265,6 +466,14 @@
                     <div class="flex items-center justify-between text-[11px] text-slate-500">
                         <span>{{ st.total }} tâche(s) assignée(s)</span>
                         <span class="font-medium text-emerald-600">{{ st.done }} terminée(s)</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 border-t border-slate-200 pt-2 text-[10px] text-slate-600">
+                        <span>{{ st.rendus_soumis }} rendu(s) soumis</span>
+                        <span>{{ st.retours_recus }} retour(s) reçu(s)</span>
+                        <span class="col-span-2">
+                            Dernière activité :
+                            {% if st.derniere_activite %}{{ st.derniere_activite.strftime('%d/%m/%Y à %H:%M') }}{% else %}aucune mise à jour{% endif %}
+                        </span>
                     </div>
                 </div>
             {% endfor %}
@@ -311,6 +520,7 @@
                 <div class="space-y-3">
                     {% for t in taches_a_faire %}
                         <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-2xs space-y-2.5 hover:shadow-xs transition">
+                            {{ task_assignment_state(t) }}
                             <div class="flex items-start justify-between gap-2">
                                 <h4 class="text-xs sm:text-sm font-bold text-slate-900 leading-snug break-words">{{ t.titre }}</h4>
                                 {% if t.priorite == 'haute' %}
@@ -347,6 +557,7 @@
                             </div>
 
                             <div class="flex items-center justify-between gap-2 pt-1">
+                                {% if t.statut_affectation != 'en_attente' %}
                                 <form action="{{ url_for('tasks.changer_statut_tache', tache_id=t.id) }}" method="POST">
                                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                     <input type="hidden" name="nouveau_statut" value="en_cours">
@@ -355,6 +566,7 @@
                                         <span>Démarrer</span>
                                     </button>
                                 </form>
+                                {% endif %}
 
                                 {% if is_admin or t.createur_id == current_user.id %}
                                     <form action="{{ url_for('tasks.supprimer_tache', tache_id=t.id) }}" method="POST" data-confirm-title="Supprimer la tâche ?" data-confirm-message="Voulez-vous vraiment supprimer cette tâche ? Cette action est irréversible." data-confirm-label="Supprimer">
@@ -391,6 +603,7 @@
                 <div class="space-y-3">
                     {% for t in taches_en_cours %}
                         <div class="bg-white p-3.5 rounded-2xl border border-amber-200/80 shadow-2xs space-y-2.5">
+                            {{ task_assignment_state(t) }}
                             <h4 class="text-xs sm:text-sm font-bold text-slate-900 break-words">{{ t.titre }}</h4>
                             {% if t.description %}
                                 <p class="text-xs text-slate-600 leading-relaxed break-words">{{ t.description }}</p>
@@ -417,6 +630,7 @@
                             </div>
 
                             <div class="flex items-center justify-between gap-2 pt-1">
+                                {% if t.statut_affectation != 'en_attente' %}
                                 <form action="{{ url_for('tasks.changer_statut_tache', tache_id=t.id) }}" method="POST">
                                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                     <input type="hidden" name="nouveau_statut" value="en_revue">
@@ -434,6 +648,7 @@
                                         <span>Terminer</span>
                                     </button>
                                 </form>
+                                {% endif %}
                             </div>
                         </div>
                     {% endfor %}
@@ -461,6 +676,7 @@
                 <div class="space-y-3">
                     {% for t in taches_en_revue %}
                         <div class="bg-white p-3.5 rounded-2xl border border-purple-200/80 shadow-2xs space-y-2.5">
+                            {{ task_assignment_state(t) }}
                             <h4 class="text-xs sm:text-sm font-bold text-slate-900 break-words">{{ t.titre }}</h4>
                             {% if t.description %}
                                 <p class="text-xs text-slate-600 leading-relaxed break-words">{{ t.description }}</p>
@@ -478,6 +694,7 @@
                             </div>
 
                             <div class="flex items-center justify-between gap-2 pt-1">
+                                {% if t.statut_affectation != 'en_attente' %}
                                 <form action="{{ url_for('tasks.changer_statut_tache', tache_id=t.id) }}" method="POST">
                                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                     <input type="hidden" name="nouveau_statut" value="en_cours">
@@ -495,6 +712,7 @@
                                         <span>Valider</span>
                                     </button>
                                 </form>
+                                {% endif %}
                             </div>
                         </div>
                     {% endfor %}
@@ -522,6 +740,7 @@
                 <div class="space-y-3">
                     {% for t in taches_terminees %}
                         <div class="bg-white p-3.5 rounded-2xl border border-emerald-200/70 shadow-2xs space-y-2.5 opacity-90 hover:opacity-100 transition">
+                            {{ task_assignment_state(t) }}
                             <h4 class="text-xs sm:text-sm font-bold text-slate-700 line-through break-words">{{ t.titre }}</h4>
 
                             <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 text-[11px]">
@@ -534,14 +753,16 @@
                                     {% endif %}
                                 </div>
 
-                                <form action="{{ url_for('tasks.changer_statut_tache', tache_id=t.id) }}" method="POST">
-                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                    <input type="hidden" name="nouveau_statut" value="en_cours">
-                                    <button type="submit" class="text-slate-400 hover:text-amber-600 text-[11px] font-semibold flex items-center gap-0.5" title="Rouvrir la tâche">
-                                        <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
-                                        <span>Rouvrir</span>
-                                    </button>
-                                </form>
+                                {% if t.statut_affectation != 'en_attente' %}
+                                    <form action="{{ url_for('tasks.changer_statut_tache', tache_id=t.id) }}" method="POST">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <input type="hidden" name="nouveau_statut" value="en_cours">
+                                        <button type="submit" class="text-slate-400 hover:text-amber-600 text-[11px] font-semibold flex items-center gap-0.5" title="Rouvrir la tâche">
+                                            <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
+                                            <span>Rouvrir</span>
+                                        </button>
+                                    </form>
+                                {% endif %}
                             </div>
                         </div>
                     {% endfor %}
@@ -572,7 +793,7 @@
 </div>
 
 <!-- Modal / Formulaire d'Ajout de Tâche -->
-<div id="task-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3.5 sm:p-4">
+<div id="task-modal" class="{% if not task_form_open %}hidden {% endif %}fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3.5 sm:p-4">
     <div class="bg-white rounded-2xl sm:rounded-3xl max-w-lg w-full p-5 sm:p-8 shadow-2xl border border-slate-200" onclick="event.stopPropagation();">
         <div class="flex items-center justify-between pb-3.5 border-b border-slate-100 mb-4 sm:mb-5">
             <div class="flex items-center gap-2.5">
@@ -598,6 +819,7 @@
                     Intitulé de la tâche <span class="text-rose-500">*</span>
                 </label>
                 <input type="text" id="titre_tache" name="titre" required 
+                       value="{{ task_form.get('titre', '') }}"
                        placeholder="Ex : Concevoir l'architecture réseau ou Rédiger le rapport"
                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 focus:ring-2 focus:ring-sky-500 outline-none">
             </div>
@@ -608,7 +830,7 @@
                 </label>
                 <textarea id="desc_tache" name="description" rows="3" 
                           placeholder="Détails, critères de validation, liens utiles..."
-                          class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 focus:ring-2 focus:ring-sky-500 outline-none"></textarea>
+                          class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 focus:ring-2 focus:ring-sky-500 outline-none">{{ task_form.get('description', '') }}</textarea>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -617,13 +839,18 @@
                         Affecter à
                     </label>
                     <select id="assigne_a_id" name="assigne_a_id" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white text-slate-900 focus:ring-2 focus:ring-sky-500 outline-none">
-                        <option value="">Non assigné (Libre)</option>
+                        <option value="" {% if not task_form.get('assigne_a_id') %}selected{% endif %}>Non assigné (Libre) ou saisir un e-mail</option>
                         {% for m in membres %}
-                            <option value="{{ m.id }}" {% if m.id == current_user.id %}selected{% endif %}>
+                            <option value="{{ m.id }}" {% if task_form.get('assigne_a_id') == m.id|string %}selected{% endif %}>
                                 {{ m.nom }} {% if m.id == projet.admin_id %}(Admin){% endif %}
                             </option>
                         {% endfor %}
                     </select>
+                    <label for="assigne_email" class="block text-[11px] font-semibold text-slate-600 mt-2 mb-1">Ou attribuer à une adresse e-mail</label>
+                    <input id="assigne_email" name="assigne_email" type="email" autocomplete="email"
+                           value="{{ task_form.get('assigne_email', '') }}"
+                           placeholder="prenom.nom@edu.ece.fr"
+                           class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 focus:ring-2 focus:ring-sky-500 outline-none">
                 </div>
 
                 <div>
@@ -631,9 +858,9 @@
                         Priorité
                     </label>
                     <select id="priorite" name="priorite" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white text-slate-900 focus:ring-2 focus:ring-sky-500 outline-none">
-                        <option value="moyenne" selected>Moyenne</option>
-                        <option value="haute">Haute (Urgente)</option>
-                        <option value="basse">Basse</option>
+                        <option value="moyenne" {% if task_form.get('priorite', 'moyenne') == 'moyenne' %}selected{% endif %}>Moyenne</option>
+                        <option value="haute" {% if task_form.get('priorite') == 'haute' %}selected{% endif %}>Haute (Urgente)</option>
+                        <option value="basse" {% if task_form.get('priorite') == 'basse' %}selected{% endif %}>Basse</option>
                     </select>
                 </div>
             </div>
@@ -643,6 +870,7 @@
                     Date limite de la tâche
                 </label>
                 <input type="date" id="date_echeance" name="date_echeance" 
+                       value="{{ task_form.get('date_echeance', '') }}"
                        class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm text-slate-900 focus:ring-2 focus:ring-sky-500 outline-none">
             </div>
 
@@ -673,7 +901,7 @@
             </button>
         </div>
 
-        <form action="{{ url_for('projects.modifier_projet', projet_id=projet.id) }}" method="POST" class="space-y-4">
+        <form action="{{ url_for('projects.modifier_projet', projet_id=projet.id) }}" method="POST" enctype="multipart/form-data" class="space-y-4">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
             <div>
@@ -710,6 +938,18 @@
                 <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Dossier Partagé (OneDrive, Teams ou Drive)</label>
                 <input type="url" name="lien_drive" value="{{ projet.lien_drive or '' }}" placeholder="https://omneseducation.sharepoint.com/..."
                        class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Sujet (document ou lien)</label>
+                {% if projet.brief_filename %}
+                    <p class="text-[11px] text-slate-500 mb-1">Sujet actuel : {{ projet.brief_filename }}</p>
+                {% endif %}
+                <input type="file" name="brief" accept=".doc,.docx,.pdf,.ppt,.pptx"
+                       class="w-full rounded-xl border border-slate-300 p-2 text-xs">
+                <input type="url" name="brief_url" value="{{ projet.brief_url or '' }}" placeholder="Ou https://... (remplace le document actuel)"
+                       class="mt-2 w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
+                <p class="text-[10px] text-slate-500 mt-1">Word, PowerPoint, PDF ou lien externe. Laissez vide pour conserver le sujet actuel.</p>
             </div>
 
             <div>

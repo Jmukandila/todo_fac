@@ -97,6 +97,7 @@
 
                 <form action="{{ url_for('auth.login') }}" method="POST" class="space-y-4">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="next" value="{{ next_url or '' }}">
 
                     <div>
                         <label for="email" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Adresse e-mail ECE</label>
@@ -140,7 +141,7 @@
                 <div class="pt-4 border-t border-slate-100 text-center">
                     <p class="text-xs text-slate-500">
                         Pas encore inscrit(e) ?
-                        <a href="{{ url_for('auth.register') }}" class="font-bold text-sky-700 hover:underline">
+                        <a href="{{ url_for('auth.register', next=next_url) }}" class="font-bold text-sky-700 hover:underline">
                             Créer un compte étudiant
                         </a>
                     </p>

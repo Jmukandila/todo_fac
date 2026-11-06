@@ -2,6 +2,7 @@ import hashlib
 import hmac
 import secrets
 from datetime import datetime, timedelta, timezone
+from urllib.parse import urlsplit
 
 from flask import Blueprint, current_app, flash, redirect, render_template, request, url_for
 from flask_login import login_user, logout_user, login_required, current_user
@@ -31,7 +32,22 @@ def _as_utc(value):
     return value.astimezone(timezone.utc)
 
 
-def _issue_activation_code(user):
+def _safe_local_next(candidate):
+    if not candidate:
+        return None
+    parsed = urlsplit(candidate)
+    if (
+        "\\" in candidate
+        or parsed.scheme
+        or parsed.netloc
+        or not parsed.path.startswith("/")
+        or parsed.path.startswith("//")
+    ):
+        return None
+    return candidate
+
+
+def _issue_activation_code(user, next_url=None):
     code = f"{secrets.randbelow(1_000_000):06d}"
     now = datetime.now(timezone.utc)
     user.email_verified = False
@@ -43,7 +59,7 @@ def _issue_activation_code(user):
     user.activation_sent_at = now
     db.session.commit()
 
-    activation_url = url_for("auth.activate", email=user.email, _external=True)
+    activation_url = url_for("auth.activate", email=user.email, next=next_url, _external=True)
     logo_url = url_for("static", filename="images/ece-paris-wordmark.png", _external=True)
     return send_activation_email(
         destinataire_email=user.email,
@@ -77,9 +93,11 @@ def _password_reset_cooldown_remaining(user):
 @auth_bp.route("/register", methods=["GET", "POST"])
 def register():
     if current_user.is_authenticated:
-        return redirect(url_for("projects.index"))
+        next_url = _safe_local_next(request.values.get("next", ""))
+        return redirect(next_url or url_for("projects.index"))
 
     if request.method == "POST":
+        next_url = _safe_local_next(request.form.get("next", ""))
         nom = request.form.get("nom", "").strip()
         email = request.form.get("email", "").strip().lower()
         password = request.form.get("password", "")
@@ -90,7 +108,7 @@ def register():
 
         if not nom or not email or not password:
             flash("Tous les champs obligatoires doivent être renseignés.", "error")
-            return render_template("register.html", nom=nom, email=email)
+            return render_template("register.html", nom=nom, email=email, next_url=next_url)
 
         # Validation du domaine si la politique stricte ECE est activée
         if current_app.config.get("RESTRICT_EMAIL_DOMAIN", False):
@@ -99,15 +117,15 @@ def register():
             if domain not in allowed_domains:
                 domains_str = ", ".join([f"@{d}" for d in allowed_domains])
                 flash(f"Seules les adresses institutionnelles ({domains_str}) sont autorisées.", "error")
-                return render_template("register.html", nom=nom, email=email)
+                return render_template("register.html", nom=nom, email=email, next_url=next_url)
 
         if password != confirm_password:
             flash("Les mots de passe ne correspondent pas.", "error")
-            return render_template("register.html", nom=nom, email=email)
+            return render_template("register.html", nom=nom, email=email, next_url=next_url)
 
         if len(password) < 6:
             flash("Le mot de passe doit contenir au moins 6 caractères.", "error")
-            return render_template("register.html", nom=nom, email=email)
+            return render_template("register.html", nom=nom, email=email, next_url=next_url)
 
         existing_user = User.query.filter_by(email=email).first()
         if existing_user:
@@ -115,13 +133,13 @@ def register():
                 if not existing_user.email_verified:
                     if _activation_cooldown_remaining(existing_user) > 0:
                         flash("Un code a déjà été envoyé. Vérifiez votre boîte e-mail.", "info")
-                    elif not _issue_activation_code(existing_user):
+                    elif not _issue_activation_code(existing_user, next_url=next_url):
                         flash("Le code n'a pas pu être envoyé. Vous pourrez le redemander dans quelques instants.", "error")
                     else:
                         flash("Un nouveau code d'activation vient de vous être envoyé.", "success")
-                    return redirect(url_for("auth.activate", email=email))
+                    return redirect(url_for("auth.activate", email=email, next=next_url))
                 flash("Un compte existe déjà avec cette adresse e-mail. Veuillez vous connecter.", "error")
-                return redirect(url_for("auth.login"))
+                return redirect(url_for("auth.login", next=next_url))
             else:
                 existing_user.nom = nom
                 existing_user.promotion = promotion or existing_user.promotion
@@ -130,11 +148,11 @@ def register():
                 existing_user.set_password(password)
                 existing_user.email_verified = False
                 db.session.commit()
-                if not _issue_activation_code(existing_user):
+                if not _issue_activation_code(existing_user, next_url=next_url):
                     flash("Votre compte est créé, mais le code n'a pas pu être envoyé. Vous pourrez le redemander.", "error")
                 else:
                     flash("Votre compte est créé. Saisissez le code envoyé à votre adresse e-mail.", "success")
-                return redirect(url_for("auth.activate", email=email))
+                return redirect(url_for("auth.activate", email=email, next=next_url))
 
         new_user = User(
             nom=nom,
@@ -148,28 +166,34 @@ def register():
         db.session.add(new_user)
         db.session.commit()
 
-        if not _issue_activation_code(new_user):
+        if not _issue_activation_code(new_user, next_url=next_url):
             flash("Votre compte est créé, mais le code n'a pas pu être envoyé. Vous pourrez le redemander.", "error")
         else:
             flash("Un code d'activation vient d'être envoyé à votre adresse e-mail.", "success")
-        return redirect(url_for("auth.activate", email=email))
+        return redirect(url_for("auth.activate", email=email, next=next_url))
 
-    return render_template("register.html")
+    return render_template(
+        "register.html",
+        email=request.args.get("email", ""),
+        next_url=_safe_local_next(request.args.get("next", "")),
+    )
 
 
 @auth_bp.route("/activate", methods=["GET", "POST"])
 def activate():
     if current_user.is_authenticated:
-        return redirect(url_for("projects.index"))
+        next_url = _safe_local_next(request.values.get("next", ""))
+        return redirect(next_url or url_for("projects.index"))
 
     email = request.values.get("email", "").strip().lower()
+    next_url = _safe_local_next(request.values.get("next", ""))
     if request.method == "POST":
         code = request.form.get("code", "").strip()
         user = User.query.filter_by(email=email).first()
 
         if not user or not user.password_hash or user.email_verified:
             flash("Ce code ou cette adresse e-mail n'est pas valide.", "error")
-            return render_template("activate.html", email=email), 400
+            return render_template("activate.html", email=email, next_url=next_url), 400
 
         expires_at = user.activation_expires_at
         if (
@@ -178,11 +202,11 @@ def activate():
             or not user.activation_code_hash
         ):
             flash("Ce code a expiré. Demandez-en un nouveau pour confirmer votre compte.", "error")
-            return render_template("activate.html", email=email, code_expired=True)
+            return render_template("activate.html", email=email, code_expired=True, next_url=next_url)
 
         if user.activation_attempts >= current_app.config["ACTIVATION_CODE_MAX_ATTEMPTS"]:
             flash("Trop de tentatives. Demandez un nouveau code d'activation.", "error")
-            return render_template("activate.html", email=email, code_expired=True), 429
+            return render_template("activate.html", email=email, code_expired=True, next_url=next_url), 429
 
         valid_code = len(code) == 6 and code.isascii() and code.isdigit()
         if not valid_code or not hmac.compare_digest(
@@ -196,9 +220,9 @@ def activate():
             db.session.commit()
             if locked:
                 flash("Trop de tentatives. Demandez un nouveau code d'activation.", "error")
-                return render_template("activate.html", email=email, code_expired=True), 429
+                return render_template("activate.html", email=email, code_expired=True, next_url=next_url), 429
             flash("Le code saisi est incorrect. Vérifiez l'e-mail reçu et réessayez.", "error")
-            return render_template("activate.html", email=email), 400
+            return render_template("activate.html", email=email, next_url=next_url), 400
 
         user.email_verified = True
         user.activation_code_hash = None
@@ -208,14 +232,15 @@ def activate():
         db.session.commit()
         login_user(user)
         flash("Adresse e-mail confirmée. Bienvenue sur ECE Project Hub !", "success")
-        return redirect(url_for("projects.index"))
+        return redirect(next_url or url_for("projects.index"))
 
-    return render_template("activate.html", email=email)
+    return render_template("activate.html", email=email, next_url=next_url)
 
 
 @auth_bp.route("/activate/resend", methods=["POST"])
 def resend_activation_code():
     email = request.form.get("email", "").strip().lower()
+    next_url = _safe_local_next(request.form.get("next", ""))
     user = User.query.filter_by(email=email).first()
     generic_message = "Si un compte est en attente pour cette adresse, un code d'activation sera envoyé."
 
@@ -223,7 +248,7 @@ def resend_activation_code():
         cooldown = _activation_cooldown_remaining(user)
         if cooldown > 0:
             flash("Un code vient d'être envoyé. Patientez avant d'en demander un autre.", "info")
-        elif not _issue_activation_code(user):
+        elif not _issue_activation_code(user, next_url=next_url):
             current_app.logger.error("Activation email could not be sent to a pending account.")
             flash("Le code n'a pas pu être envoyé. Réessayez plus tard.", "error")
         else:
@@ -231,15 +256,17 @@ def resend_activation_code():
     else:
         flash(generic_message, "info")
 
-    return redirect(url_for("auth.activate", email=email))
+    return redirect(url_for("auth.activate", email=email, next=next_url))
 
 
 @auth_bp.route("/login", methods=["GET", "POST"])
 def login():
     if current_user.is_authenticated:
-        return redirect(url_for("projects.index"))
+        next_url = _safe_local_next(request.values.get("next", ""))
+        return redirect(next_url or url_for("projects.index"))
 
     if request.method == "POST":
+        next_page = _safe_local_next(request.form.get("next") or request.args.get("next", ""))
         email = request.form.get("email", "").strip().lower()
         password = request.form.get("password", "")
         remember = bool(request.form.get("remember"))
@@ -250,18 +277,19 @@ def login():
         user = User.query.filter_by(email=email).first()
         if not user or not user.check_password(password):
             flash("Identifiants incorrects. Veuillez vérifier votre email et mot de passe.", "error")
-            return render_template(login_template, email=email)
+            return render_template(login_template, email=email, next_url=next_page)
 
         if not user.email_verified:
             flash("Confirmez votre adresse e-mail avec le code d'activation reçu.", "warning")
-            return redirect(url_for("auth.activate", email=email))
+            return redirect(url_for("auth.activate", email=email, next=next_page))
 
         login_user(user, remember=remember)
         flash(f"Ravi de vous revoir, {user.nom} !", "success")
-        next_page = request.args.get("next")
         return redirect(next_page if next_page else url_for("projects.index"))
 
-    return render_template("login.html")
+    return render_template(
+        "login.html", next_url=_safe_local_next(request.args.get("next", ""))
+    )
 
 
 @auth_bp.route("/mot-de-passe-oublie", methods=["GET", "POST"])

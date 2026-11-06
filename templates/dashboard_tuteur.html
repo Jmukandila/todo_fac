@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}Suivi tuteur &bull; ECE Project Hub{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <header class="rounded-2xl bg-gradient-to-r from-ece-navy to-slate-900 p-5 sm:p-7 text-white">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-sky-200">Espace pédagogique</p>
+        <h1 class="mt-1 text-2xl font-extrabold">Suivi tuteur</h1>
+        <p class="mt-2 text-sm text-slate-200">Retrouvez les remises à relire, les prochaines échéances et l’activité récente de vos projets.</p>
+    </header>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="rounded-2xl border border-slate-200 bg-white p-4">
+            <p class="text-xs font-semibold text-slate-500">Projets accompagnés</p>
+            <p class="mt-1 text-2xl font-extrabold text-slate-900">{{ projets|length }}</p>
+        </div>
+        <div class="rounded-2xl border border-purple-100 bg-purple-50 p-4">
+            <p class="text-xs font-semibold text-purple-800">Rendus à relire</p>
+            <p class="mt-1 text-2xl font-extrabold text-purple-900">{{ etapes_a_revoir|length }}</p>
+        </div>
+        <div class="rounded-2xl border border-rose-100 bg-rose-50 p-4">
+            <p class="text-xs font-semibold text-rose-800">Étapes en retard</p>
+            <p class="mt-1 text-2xl font-extrabold text-rose-900">{{ etapes_en_retard|length }}</p>
+        </div>
+    </div>
+
+    <section class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 space-y-3">
+        <h2 class="font-bold text-slate-900">À relire</h2>
+        {% if etapes_a_revoir %}
+            {% for projet, etape, version in etapes_a_revoir %}
+                <a href="{{ url_for('projects.detail_projet', projet_id=projet.id) }}"
+                   class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 rounded-xl border border-purple-100 bg-purple-50/50 p-3 hover:border-purple-300">
+                    <span>
+                        <strong class="block text-sm text-slate-900">{{ projet.titre }} · {{ etape.titre }}</strong>
+                        <span class="text-xs text-slate-600">Version {{ version.numero }} déposée par {{ version.auteur.nom }}</span>
+                    </span>
+                    <span class="text-xs font-semibold text-purple-800">Déposée le {{ version.date_creation.strftime('%d/%m/%Y à %H:%M') }} · Ouvrir</span>
+                </a>
+            {% endfor %}
+        {% else %}
+            <p class="text-xs text-slate-500">Aucune remise n’attend de relecture.</p>
+        {% endif %}
+    </section>
+
+    <section class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 space-y-3">
+        <h2 class="font-bold text-slate-900">Échéances dépassées</h2>
+        {% if etapes_en_retard %}
+            {% for projet, etape in etapes_en_retard %}
+                <a href="{{ url_for('projects.detail_projet', projet_id=projet.id) }}"
+                   class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-100 bg-rose-50/50 p-3">
+                    <span class="text-sm font-semibold text-slate-900">{{ projet.titre }} · {{ etape.titre }}</span>
+                    <span class="text-xs font-semibold text-rose-800">Échéance : {{ etape.date_echeance.strftime('%d/%m/%Y') }} · Ouvrir</span>
+                </a>
+            {% endfor %}
+        {% else %}
+            <p class="text-xs text-slate-500">Aucune étape en retard.</p>
+        {% endif %}
+    </section>
+
+    <section class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 space-y-3">
+        <h2 class="font-bold text-slate-900">Projets suivis et prochaine échéance</h2>
+        {% if projets %}
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {% for projet in projets %}
+                    {% set prochaines = projet.etapes|selectattr('date_echeance')|sort(attribute='date_echeance')|list %}
+                    <a href="{{ url_for('projects.detail_projet', projet_id=projet.id) }}"
+                       class="rounded-xl border border-slate-200 p-4 hover:border-sky-300">
+                        <strong class="block text-sm text-slate-900">{{ projet.titre }}</strong>
+                        <span class="mt-1 block text-xs text-slate-500">
+                            {% if prochaines %}Prochaine échéance : {{ prochaines[0].date_echeance.strftime('%d/%m/%Y') }} · {{ prochaines[0].titre }}
+                            {% elif projet.date_rendu %}Rendu final : {{ projet.date_rendu.strftime('%d/%m/%Y') }}
+                            {% else %}Aucune échéance renseignée{% endif %}
+                        </span>
+                        <span class="mt-2 block text-[11px] font-semibold text-sky-700">{{ projet.taches_terminees }}/{{ projet.total_taches }} tâches terminées · {{ projet.etapes|length }} étape(s)</span>
+                    </a>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="text-xs text-slate-500">Aucun projet n’est associé à votre rôle de tuteur.</p>
+        {% endif %}
+    </section>
+
+    <section class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 space-y-3">
+        <h2 class="font-bold text-slate-900">Dernières remises et versions</h2>
+        {% if versions_recentes %}
+            <div class="divide-y divide-slate-100">
+                {% for projet, etape, version in versions_recentes %}
+                    <a href="{{ url_for('projects.detail_projet', projet_id=projet.id) }}" class="flex flex-wrap items-center justify-between gap-2 py-3">
+                        <span class="text-xs text-slate-700"><strong>{{ projet.titre }}</strong> · {{ etape.titre }} · v{{ version.numero }} par {{ version.auteur.nom }}</span>
+                        <span class="text-[11px] text-slate-500">{{ version.date_creation.strftime('%d/%m/%Y à %H:%M') }}</span>
+                    </a>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="text-xs text-slate-500">Aucune remise n’a encore été déposée.</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

@@ -73,6 +73,7 @@
 
                 <form action="{{ url_for('auth.register') }}" method="POST" class="space-y-4">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="next" value="{{ next_url or '' }}">
 
                     <div>
                         <label for="nom" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Nom et Prénom</label>
@@ -165,7 +166,7 @@
                 <div class="pt-4 border-t border-slate-100 text-center">
                     <p class="text-xs text-slate-500">
                         Vous avez déjà un compte ?
-                        <a href="{{ url_for('auth.login') }}" class="font-bold text-sky-700 hover:underline">
+                        <a href="{{ url_for('auth.login', next=next_url) }}" class="font-bold text-sky-700 hover:underline">
                             Se connecter
                         </a>
                     </p>

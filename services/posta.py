@@ -268,3 +268,57 @@ def send_invitation_email(destinataire_email, projet_titre, admin_nom, invite_ur
     except requests.exceptions.RequestException as e:
         logger.error("[POSTA ERROR] Échec de l'envoi de l'invitation à %s : %s", destinataire_email, e)
         return False
+
+
+def send_task_assignment_email(
+    destinataire_email, destinataire_nom, task_title, project_title, assignee_url
+):
+    subject = f"ECE Project Hub - Nouvelle tâche : {task_title}"
+    text_content = (
+        f"Bonjour {destinataire_nom},\n\n"
+        f"{project_title} : la tâche « {task_title} » vous a été attribuée.\n"
+        f"Consultez-la et acceptez ou déclinez l'affectation : {assignee_url}\n"
+        "Si vous n'avez pas encore de compte, créez-en un avec cette adresse e-mail pour continuer.\n"
+    )
+    safe_url = escape(assignee_url, quote=True)
+    html_content = f"""<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"></head>
+<body style="font-family:Arial,Helvetica,sans-serif;background:#f2f7f7;padding:24px;color:#183337">
+  <main style="max-width:560px;margin:auto;background:#fff;padding:28px;border:1px solid #dce9e9;border-radius:16px">
+    <p>Bonjour {escape(destinataire_nom)},</p>
+    <h1 style="color:#00545b;font-size:21px">Une tâche vous a été attribuée</h1>
+    <p>Projet : <strong>{escape(project_title)}</strong></p>
+    <p>Tâche : <strong>{escape(task_title)}</strong></p>
+    <p>Ouvrez l’application pour consulter les détails et accepter ou décliner cette tâche.</p>
+    <p><a href="{safe_url}" style="display:inline-block;background:#007179;color:#fff;padding:12px 18px;border-radius:8px;text-decoration:none;font-weight:bold">Voir la tâche</a></p>
+    <p style="font-size:12px;color:#64748b">Si vous n’avez pas de compte, vous pourrez en créer un avec cette adresse avant de répondre.</p>
+  </main>
+</body></html>"""
+
+    if not os.environ.get("POSTA_API_KEY", POSTA_API_KEY).strip():
+        logger.info("[POSTA DEV MOCK] Tâche '%s' adressée à %s : %s", task_title, destinataire_email, assignee_url)
+        return True
+    return _send_email([destinataire_email], subject, text_content, html_content)
+
+
+def send_task_assignment_update_email(
+    destinataire_email, destinataire_nom, actor_name, task_title, project_title, status
+):
+    label = "acceptée" if status == "accepte" else "déclinée"
+    subject = f"ECE Project Hub - Tâche {label} : {task_title}"
+    text_content = (
+        f"Bonjour {destinataire_nom},\n\n"
+        f"{actor_name} a {label} la tâche « {task_title} » "
+        f"du projet « {project_title} »."
+    )
+    html_content = (
+        "<!doctype html><html lang=\"fr\"><meta charset=\"utf-8\"><body "
+        "style=\"font-family:Arial,Helvetica,sans-serif;color:#183337\">"
+        f"<p>{escape(actor_name)} a {label} la tâche <strong>{escape(task_title)}</strong> du projet "
+        f"<strong>{escape(project_title)}</strong>.</p>"
+        "</body></html>"
+    )
+    if not os.environ.get("POSTA_API_KEY", POSTA_API_KEY).strip():
+        logger.info("[POSTA DEV MOCK] Mise à jour de la tâche '%s' vers %s", task_title, destinataire_email)
+        return True
+    return _send_email([destinataire_email], subject, text_content, html_content)

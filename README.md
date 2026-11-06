@@ -7,8 +7,13 @@ Application web institutionnelle conçue pour les élèves-ingénieurs et enseig
 ## 🚀 Fonctionnalités Clés
 
 - **Tableau Kanban Agile (4 flux)** : *À faire*, *En cours*, *En revue / Test*, *Terminé* avec priorités, assignations et dates limites.
+- **Parcours pédagogique** : sujet Word, PowerPoint ou PDF téléchargeable, ou lien externe ; étapes facultatives avec consignes et échéances, et remises enregistrées sous forme de versions.
+- **Relecture des livrables** : brouillons et soumissions, historique des dépôts, commentaires du tuteur, validation d’étape ou demande de correction.
+- **Tableau de bord tuteur** : projets suivis, remises à relire, échéances dépassées et dernières versions déposées.
+- **Contributions factuelles** : tâches attribuées, rendus soumis, retours reçus et dernière activité par membre, sans score d’implication opaque.
+- **Affectations de tâches** : notification par e-mail et dans l’application, acceptation ou refus par le destinataire, et notification du créateur/responsable à la décision.
 - **Hub des Livrables Techniques** : Accès direct en 1 clic aux dépôts **GitLab ECE / GitHub**, aux partages **Teams / OneDrive** et date limite de soutenance.
-- **Rôle Enseignant / Tuteur** : Supervision et évaluation en lecture seule pour les professeurs sans perturber le tableau des étudiants.
+- **Rôle Enseignant / Tuteur** : Suivi en lecture seule des tâches, avec accès aux remises, commentaires, validations et demandes de correction.
 - **Organisation Académique ECE** : Filtres par promotions (**ING1, ING2, ING3, Bachelor, MSc**) et par majeures (**Cybersécurité, Data & IA, Systèmes Embarqués, Cloud, Santé, Finance, Énergie**).
 - **Synchronisation Outlook / iCal** : Export en 1 clic d'un fichier `.ics` pour synchroniser les jalons et deadlines avec l'agenda Office 365.
 - **Journal d'Activité (Audit Trail)** : Historique horodaté des actions pour une transparence totale au sein de l'équipe.
@@ -47,6 +52,7 @@ todo_fac/
 │       └── helpers.py          # Permissions & journal d'audit
 ├── services/
 │   ├── calendar.py             # Générateur iCalendar (.ics) pour Outlook
+│   ├── project_files.py        # Validation et stockage privé des documents de projet
 │   └── posta.py                # Service d'envoi d'emails transactionnels
 ├── templates/                  # Templates Jinja2 stylisés ECE Paris
 │   ├── base.html               # Layout global, navbar ECE & protection CSRF
@@ -59,6 +65,8 @@ todo_fac/
 │   ├── profil.html             # Profil étudiant & choix de promo/majeure
 │   ├── welcome.html            # Accueil public et connexion
 │   ├── activate.html           # Confirmation de l'adresse e-mail
+│   ├── invitation_tache.html   # Acceptation ou refus d'une tâche attribuée
+│   ├── notifications.html      # Notifications personnelles de l'application
 │   ├── request_password_reset.html # Demande de réinitialisation
 │   ├── reset_password.html     # Choix du nouveau mot de passe
 │   ├── login.html              # Connexion standard
@@ -92,6 +100,14 @@ todo_fac/
    python3 app.py
    ```
    L'application est accessible à l'adresse : `http://127.0.0.1:5000`
+
+   ### Documents pédagogiques
+
+   Les briefs et les fichiers remis sont stockés hors du répertoire statique dans `instance/project_uploads/`. Les téléchargements passent par une route authentifiée et vérifient l’accès au projet ; le volume Docker `app_instance` conserve ces documents avec les autres données d’instance. Les briefs acceptent les formats Word, PowerPoint et PDF (signature PDF vérifiée) ou un lien externe. Seuls les PDF sont prévisualisés dans l’application ; les autres documents peuvent être téléchargés. Les étapes sont facultatives à la création du projet. Les livrables acceptent les formats documentaires affichés dans le formulaire. La taille maximale d’une requête avec fichier est de 20 Mo (`MAX_CONTENT_LENGTH`).
+
+   Un membre d’équipe peut enregistrer un brouillon ou soumettre une version. Le parcours s’ouvre dans l’ordre : l’étape suivante devient accessible après validation de la précédente. Un tuteur associé au projet (ou son responsable) peut laisser un commentaire, valider l’étape ou demander une correction. Chaque nouveau dépôt crée une version distincte ; les retours des versions précédentes restent visibles dans l’historique.
+
+   Lorsqu’une tâche est attribuée à une adresse e-mail, un lien d’accès est envoyé au destinataire. Une personne sans compte peut s’inscrire avec cette adresse, confirmer son compte, puis accepter ou décliner la tâche. La décision est enregistrée dans les notifications de l’application et transmise au créateur et au responsable du projet.
 
 ### Activation et e-mails
 

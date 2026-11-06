@@ -25,7 +25,7 @@ def collaborateurs():
     for p in mes_projets:
         for invit in p.invitations:
             u = invit.user
-            if u.id == current_user.id:
+            if u.id == current_user.id or invit.statut not in {"en_attente", "accepte"}:
                 continue
             if u.id not in collabs:
                 collabs[u.id] = {
@@ -66,25 +66,21 @@ def collaborateurs():
 
         for other_invit in proj.invitations:
             ou = other_invit.user
-            if ou.id != current_user.id:
+            if ou.id != current_user.id and other_invit.statut == "accepte":
                 if ou.id not in collabs:
                     collabs[ou.id] = {
                         "user": ou,
                         "projets": [],
-                        "has_active": other_invit.statut == "accepte",
-                        "has_pending": other_invit.statut == "en_attente",
+                        "has_active": True,
+                        "has_pending": False,
                     }
                 if not any(r["projet"].id == proj.id for r in collabs[ou.id]["projets"]):
                     collabs[ou.id]["projets"].append({
                         "projet": proj,
                         "statut": other_invit.statut,
-                        "role": "membre",
+                        "role": other_invit.role,
                         "invitation_id": other_invit.id,
                     })
-                if other_invit.statut == "accepte":
-                    collabs[ou.id]["has_active"] = True
-                elif other_invit.statut == "en_attente":
-                    collabs[ou.id]["has_pending"] = True
 
     collaborateurs_liste = list(collabs.values())
     collaborateurs_liste.sort(key=lambda x: x["user"].nom.lower())

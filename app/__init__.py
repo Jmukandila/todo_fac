@@ -5,7 +5,7 @@ from flask_login import LoginManager, current_user
 from flask_wtf.csrf import CSRFProtect
 
 from config import config_by_name
-from app.models import db, User, Invitation, safe_migrate_schema
+from app.models import db, User, Invitation, Notification, safe_migrate_schema
 
 login_manager = LoginManager()
 csrf = CSRFProtect()
@@ -26,6 +26,11 @@ def create_app(config_name=None):
         static_folder="../static",
     )
     app.config.from_object(config_by_name.get(config_name, config_by_name["default"]))
+    app.config["PROJECT_UPLOAD_FOLDER"] = os.environ.get(
+        "PROJECT_UPLOAD_FOLDER",
+        app.config.get("PROJECT_UPLOAD_FOLDER")
+        or os.path.join(app.instance_path, "project_uploads"),
+    )
 
     # Initialisation des extensions
     db.init_app(app)
@@ -56,13 +61,18 @@ def create_app(config_name=None):
     @app.context_processor
     def inject_globals():
         pending_count = 0
+        unread_notifications_count = 0
         if current_user.is_authenticated:
             pending_count = Invitation.query.filter_by(
                 user_id=current_user.id, statut="en_attente"
             ).count()
+            unread_notifications_count = Notification.query.filter_by(
+                user_id=current_user.id, date_lue=None
+            ).count()
 
         return {
             "pending_invitations_count": pending_count,
+            "unread_notifications_count": unread_notifications_count,
             "APP_NAME": app.config.get("APP_NAME", "ECE Project Hub"),
             "CAMPUS_NAME": app.config.get("CAMPUS_NAME", "ECE Paris &bull; École d'Ingénieurs"),
             "current_year": datetime.now(timezone.utc).year,

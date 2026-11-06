@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Notifications &bull; ECE Project Hub{% endblock %}
+
+{% block content %}
+<main class="max-w-4xl mx-auto py-6 sm:py-8 space-y-5">
+    <header>
+        <p class="text-xs font-bold uppercase tracking-wider text-sky-700">Votre activité</p>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-ece-navy mt-1">Notifications</h1>
+    </header>
+
+    {% if notifications %}
+        <div class="space-y-3">
+            {% for notification in notifications %}
+                <a href="{{ url_for('tasks.ouvrir_notification', notification_id=notification.id) }}"
+                   class="block rounded-2xl border p-4 transition hover:shadow-sm {% if notification.date_lue %}bg-white border-slate-200{% else %}bg-sky-50 border-sky-200{% endif %}">
+                    <p class="text-sm {% if notification.date_lue %}text-slate-700{% else %}font-semibold text-slate-900{% endif %}">{{ notification.message }}</p>
+                    <p class="text-xs text-slate-500 mt-2">
+                        {{ notification.date_creation.strftime('%d/%m/%Y à %H:%M') }}
+                        {% if not notification.date_lue %}<span class="ml-2 font-bold text-sky-700">Nouveau</span>{% endif %}
+                    </p>
+                </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
+            Vous n’avez aucune notification pour le moment.
+        </div>
+    {% endif %}
+</main>
+{% endblock %}

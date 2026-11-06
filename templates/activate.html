@@ -47,6 +47,7 @@
         <form action="{{ url_for('auth.activate') }}" method="POST" class="ece-activation-form">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <input type="hidden" name="email" value="{{ email or '' }}">
+            <input type="hidden" name="next" value="{{ next_url or '' }}">
             <label for="code">Code d'activation</label>
             <input id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code"
                    pattern="[0-9]{6}" maxlength="6" minlength="6" required
@@ -58,6 +59,7 @@
         <form action="{{ url_for('auth.resend_activation_code') }}" method="POST" class="ece-resend-form">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <input type="hidden" name="email" value="{{ email or '' }}">
+            <input type="hidden" name="next" value="{{ next_url or '' }}">
             <button type="submit">Je n'ai pas reçu le code <span>·</span> Renvoyer</button>
         </form>
         <a class="ece-activation-back" href="{{ url_for('auth.login') }}">Retour à la connexion</a>

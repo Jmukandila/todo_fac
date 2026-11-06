@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Invitation à une tâche &bull; ECE Project Hub{% endblock %}
+
+{% block content %}
+<main class="max-w-2xl mx-auto py-8">
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-5">
+        <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-sky-700">Nouvelle affectation</p>
+            <h1 class="text-2xl font-extrabold text-ece-navy mt-1">{{ tache.titre }}</h1>
+            <p class="text-sm text-slate-600 mt-2">Projet : <strong>{{ tache.projet.titre }}</strong></p>
+        </div>
+
+        {% if tache.description %}
+            <p class="rounded-xl bg-slate-50 border border-slate-200 p-4 text-sm text-slate-700 whitespace-pre-line">{{ tache.description }}</p>
+        {% endif %}
+
+        {% if tache.date_echeance %}
+            <p class="text-sm text-slate-600">Échéance : <strong>{{ tache.date_echeance.strftime('%d/%m/%Y') }}</strong></p>
+        {% endif %}
+
+        {% if tache.statut_affectation == 'en_attente' %}
+            <p class="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-3">Acceptez ou déclinez cette affectation pour continuer.</p>
+            <div class="flex flex-wrap gap-3">
+                <form action="{{ url_for('tasks.repondre_affectation', tache_id=tache.id) }}" method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button name="decision" value="accepte" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700">Accepter la tâche</button>
+                </form>
+                <form action="{{ url_for('tasks.repondre_affectation', tache_id=tache.id) }}" method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button name="decision" value="refuse" class="px-4 py-2.5 rounded-xl bg-white text-rose-700 border border-rose-200 font-bold text-sm hover:bg-rose-50">Décliner</button>
+                </form>
+            </div>
+        {% elif tache.statut_affectation == 'accepte' %}
+            <p class="text-sm text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl p-3">Vous avez accepté cette tâche.</p>
+            <a href="{{ url_for('projects.detail_projet', projet_id=tache.projet_id) }}" class="inline-flex px-4 py-2.5 rounded-xl bg-sky-700 text-white font-bold text-sm hover:bg-sky-800">Ouvrir le projet</a>
+        {% else %}
+            <p class="text-sm text-rose-800 bg-rose-50 border border-rose-200 rounded-xl p-3">Vous avez décliné cette affectation.</p>
+        {% endif %}
+    </section>
+</main>
+{% endblock %}
