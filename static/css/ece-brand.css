@@ -88,8 +88,8 @@ body > footer {
 }
 
 .ece-brand--auth .ece-brand__logo {
-    width: min(18rem, 80vw);
-    height: auto;
+    width: 3rem;
+    height: 3rem;
 }
 
 .ece-brand--auth .ece-brand__context {
@@ -108,8 +108,8 @@ body > footer {
     }
 
     .ece-brand--auth .ece-brand__logo {
-        width: min(16rem, 80vw);
-        height: auto;
+        width: 3rem;
+        height: 3rem;
     }
 }
 
@@ -329,7 +329,7 @@ body > footer {
     }
 }
 
-/* Keep older page accents inside the same ECE color system. */
+/* Keep older page accents inside the same color system. */
 body .bg-indigo-600,
 body .bg-sky-600 {
     background-color: var(--ece-blue);
@@ -502,8 +502,8 @@ textarea:focus {
     position: absolute;
     inset: 0;
     background-image:
-        linear-gradient(180deg, rgb(9 42 46 / 12%) 0%, rgb(6 38 42 / 77%) 100%),
-        url("https://www.ece.fr/wp-content/uploads/sites/48/2026/07/ece-homepage-campus-paris.webp?quality=82&w=1200");
+        radial-gradient(ellipse at 75% 15%, rgb(21 144 154 / 65%), transparent 48%),
+        linear-gradient(145deg, #00545b 5%, #12383d 100%);
     background-position: center;
     background-size: cover;
     transform: scale(1.015);
@@ -905,7 +905,8 @@ textarea:focus {
 }
 
 .ece-activation-card > .ece-brand .ece-brand__logo {
-    width: min(13rem, 64vw);
+    width: 3rem;
+    height: 3rem;
 }
 
 .ece-activation-card > .ece-brand .ece-brand__context {
@@ -942,6 +943,18 @@ textarea:focus {
     color: #687c7e;
     font-size: 0.82rem;
     line-height: 1.6;
+}
+
+.ece-public-forgot {
+    justify-self: end;
+    color: var(--ece-blue);
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.ece-public-forgot:hover {
+    text-decoration: underline;
 }
 
 .ece-activation-form {
@@ -1001,7 +1014,8 @@ textarea:focus {
     }
 
     .ece-activation-card > .ece-brand .ece-brand__logo {
-        width: min(11.5rem, 64vw);
+        width: 3rem;
+        height: 3rem;
     }
 
     .ece-activation-icon {

@@ -1,8 +1,8 @@
-# Guide de Déploiement & Mise en Ligne &bull; ECE Project Hub
+# Guide de déploiement & mise en ligne &bull; TodoFac
 
 Ce guide détaille deux scénarios de déploiement :
 1. **Déploiement immédiat sur votre domaine de test** (VPS distant avec Docker et HTTPS automatique).
-2. **Déploiement institutionnel sur les serveurs de l'ECE Paris** (DSI / infrastructure OMNES).
+2. **Déploiement sur une infrastructure institutionnelle privée**.
 
 ---
 
@@ -18,8 +18,8 @@ Ce guide détaille deux scénarios de déploiement :
 
 ### 1. Cloner le projet sur votre VPS
 ```bash
-git clone <votre-depot-git> /opt/ece-project-hub
-cd /opt/ece-project-hub
+git clone <votre-depot-git> /opt/todofac
+cd /opt/todofac
 ```
 
 ### 2. Configurer les variables d'environnement
@@ -31,7 +31,7 @@ cp .env.example .env
 ```env
 FLASK_ENV=production
 SECRET_KEY=generer_une_chaine_aleatoire_securisee
-RESTRICT_EMAIL_DOMAIN=false # mettre à true si vous testez uniquement avec des adresses @edu.ece.fr
+RESTRICT_EMAIL_DOMAIN=false # mettre à true uniquement si les domaines autorisés sont configurés
 POSTA_API_KEY=votre_cle_posta
 ```
 
@@ -47,7 +47,7 @@ L'application démarre sur le port `5000` et la base PostgreSQL est automatiquem
    ```bash
    sudo apt install -y nginx certbot python3-certbot-nginx
    ```
-2. Créez la configuration Nginx `/etc/nginx/sites-available/ece-hub` :
+2. Créez la configuration Nginx `/etc/nginx/sites-available/todofac` :
    ```nginx
    server {
        server_name votre-domaine.com www.votre-domaine.com;
@@ -63,7 +63,7 @@ L'application démarre sur le port `5000` et la base PostgreSQL est automatiquem
    ```
 3. Activez le site et testez la syntaxe :
    ```bash
-   sudo ln -s /etc/nginx/sites-available/ece-hub /etc/nginx/sites-enabled/
+   sudo ln -s /etc/nginx/sites-available/todofac /etc/nginx/sites-enabled/
    sudo nginx -t && sudo systemctl reload nginx
    ```
 4. Obtenez le certificat HTTPS gratuit en 1 commande :
@@ -74,13 +74,13 @@ L'application démarre sur le port `5000` et la base PostgreSQL est automatiquem
 
 ---
 
-## Scénario 2 : Déploiement sur les serveurs de l'ECE Paris (DSI)
+## Scénario 2 : Déploiement sur une infrastructure privée
 
-Pour l'équipe infrastructure / DSI de l'ECE :
+Pour l'équipe en charge de l'infrastructure :
 
 - **Conteneurisation standard** : L'image `Dockerfile` respecte les normes de sécurité (utilisateur non-root `appuser`, pas de binaires inutiles, base légère Python Debian slim).
-- **Base de données** : Compatible avec les instances PostgreSQL managées de l'école via `DATABASE_URL`.
-- **SSO Microsoft Entra ID (Azure AD)** : La DSI peut enregistrer l'application dans le portail Azure ECE (`App Registrations`) et injecter les identifiants Client ID / Tenant ID pour activer la connexion avec les comptes Office 365 de l'école.
+- **Base de données** : Compatible avec les instances PostgreSQL managées via `DATABASE_URL`.
+- **Authentification fédérée** : Un fournisseur d'identité compatible peut être configuré selon les besoins de l'organisation.
 - **Ressources requises** :
   - CPU : 1 vCPU suffisant pour 1 000 connexions quotidiennes.
   - RAM : 1 Go à 2 Go (Gunicorn + workers + Postgres).

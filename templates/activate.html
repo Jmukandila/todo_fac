@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#007179">
-    <title>Activer votre compte &bull; ECE Project Hub</title>
+    <title>Activer votre compte &bull; TodoFac</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -25,9 +25,9 @@
 <body class="ece-activation-page min-h-full font-sans antialiased">
     {% include "_loader.html" %}
     <main class="ece-activation-card">
-        <a href="{{ url_for('projects.index') }}" class="ece-brand ece-brand--auth" aria-label="ECE Paris">
-            <img src="{{ url_for('static', filename='images/ece-paris-wordmark.png') }}" class="ece-brand__logo" alt="ECE Paris">
-            <span class="ece-brand__context">PROJECT HUB</span>
+        <a href="{{ url_for('projects.index') }}" class="ece-brand ece-brand--auth" aria-label="TodoFac">
+            <img src="{{ url_for('static', filename='images/todofac-mark.svg') }}" class="ece-brand__logo" alt="">
+            <span class="ece-brand__context">TodoFac</span>
         </a>
         <div class="ece-activation-icon" aria-hidden="true"><i data-lucide="mail-check"></i></div>
         <span class="ece-public-eyebrow"><span></span> Dernière étape</span>
@@ -47,6 +47,7 @@
         <form action="{{ url_for('auth.activate') }}" method="POST" class="ece-activation-form">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <input type="hidden" name="email" value="{{ email or '' }}">
+            <input type="hidden" name="next" value="{{ next_url or '' }}">
             <label for="code">Code d'activation</label>
             <input id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code"
                    pattern="[0-9]{6}" maxlength="6" minlength="6" required
@@ -58,6 +59,7 @@
         <form action="{{ url_for('auth.resend_activation_code') }}" method="POST" class="ece-resend-form">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <input type="hidden" name="email" value="{{ email or '' }}">
+            <input type="hidden" name="next" value="{{ next_url or '' }}">
             <button type="submit">Je n'ai pas reçu le code <span>·</span> Renvoyer</button>
         </form>
         <a class="ece-activation-back" href="{{ url_for('auth.login') }}">Retour à la connexion</a>

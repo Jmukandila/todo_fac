@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Nouveau Projet &bull; ECE Project Hub{% endblock %}
+{% block title %}Nouveau projet{% endblock %}
 
 {% block content %}
 <div class="max-w-4xl mx-auto space-y-5 sm:space-y-6">
@@ -11,7 +11,7 @@
             <div class="flex items-center gap-2 text-xs font-semibold text-slate-500 mb-1">
                 <a href="{{ url_for('projects.index') }}" class="hover:text-sky-700 transition">Tableau de bord</a>
                 <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
-                <span class="text-sky-700 font-bold">Nouveau projet ECE</span>
+                <span class="text-sky-700 font-bold">Nouveau projet</span>
             </div>
             <h1 class="text-xl xs:text-2xl sm:text-3xl font-extrabold text-ece-navy tracking-tight flex items-center gap-2.5 sm:gap-3">
                 <span class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-sky-50 text-sky-700 flex items-center justify-center border border-sky-100/80 shrink-0">
@@ -20,7 +20,7 @@
                 <span>Créer un nouveau projet d'ingénierie</span>
             </h1>
             <p class="text-xs sm:text-sm text-slate-500 mt-1">
-                Configurez les objectifs, les ressources techniques et invitez votre équipe et vos tuteurs ECE.
+                Configurez les objectifs, les ressources techniques et invitez votre équipe et vos tuteurs.
             </p>
         </div>
 
@@ -32,8 +32,9 @@
 
     <!-- Main Card Form -->
     <div class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 p-5 xs:p-7 sm:p-10 shadow-xs">
-        <form action="{{ url_for('projects.creer_devoir') }}" method="POST" class="space-y-6">
+        <form action="{{ url_for('projects.creer_devoir') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            {% set f = form_data|default({}) %}
             
             <!-- Titre du Projet -->
             <div>
@@ -49,6 +50,7 @@
                            name="titre" 
                            required 
                            autofocus
+                           value="{{ f.get('titre', '') }}"
                            placeholder="Ex : Projet Majeure Cyber - Sécurisation d'Infrastructure Hybride"
                            class="w-full pl-11 pr-4 py-3 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 text-sm focus:bg-white focus:ring-2 focus:ring-sky-500 outline-none transition-all">
                 </div>
@@ -58,31 +60,31 @@
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 <div>
                     <label for="promotion" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                        Promotion ECE
+                        Niveau / Formation
                     </label>
                     <select id="promotion" name="promotion" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 text-xs focus:bg-white focus:ring-2 focus:ring-sky-500 outline-none">
                         <option value="">Sélectionner une promo</option>
-                        <option value="ING1" {% if current_user.promotion == 'ING1' %}selected{% endif %}>ING1 (1ère année)</option>
-                        <option value="ING2" {% if current_user.promotion == 'ING2' %}selected{% endif %}>ING2 (2ème année)</option>
-                        <option value="ING3" {% if current_user.promotion == 'ING3' %}selected{% endif %}>ING3 (3ème année)</option>
-                        <option value="Bachelor" {% if current_user.promotion == 'Bachelor' %}selected{% endif %}>Bachelor ECE</option>
-                        <option value="MSc" {% if current_user.promotion == 'MSc' %}selected{% endif %}>Master of Science</option>
+                        <option value="ING1" {% if f.get('promotion', current_user.promotion or '') == 'ING1' %}selected{% endif %}>ING1 (1ère année)</option>
+                        <option value="ING2" {% if f.get('promotion', current_user.promotion or '') == 'ING2' %}selected{% endif %}>ING2 (2ème année)</option>
+                        <option value="ING3" {% if f.get('promotion', current_user.promotion or '') == 'ING3' %}selected{% endif %}>ING3 (3ème année)</option>
+                        <option value="Bachelor" {% if f.get('promotion', current_user.promotion or '') == 'Bachelor' %}selected{% endif %}>Bachelor</option>
+                        <option value="MSc" {% if f.get('promotion', current_user.promotion or '') == 'MSc' %}selected{% endif %}>Master of Science</option>
                     </select>
                 </div>
 
                 <div>
                     <label for="majeure" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                        Majeure / Spécialisation
+                        Spécialité / Filière
                     </label>
                     <select id="majeure" name="majeure" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 text-xs focus:bg-white focus:ring-2 focus:ring-sky-500 outline-none">
                         <option value="">Sélectionner une majeure</option>
-                        <option value="Cybersécurité" {% if current_user.majeure == 'Cybersécurité' %}selected{% endif %}>Cybersécurité</option>
-                        <option value="Data & Intelligence Artificielle" {% if current_user.majeure == 'Data & Intelligence Artificielle' %}selected{% endif %}>Data & IA</option>
-                        <option value="Systèmes Embarqués" {% if current_user.majeure == 'Systèmes Embarqués' %}selected{% endif %}>Systèmes Embarqués</option>
-                        <option value="Cloud Engineering & Sécurité" {% if current_user.majeure == 'Cloud Engineering & Sécurité' %}selected{% endif %}>Cloud & Sécurité</option>
-                        <option value="Santé & Technologie" {% if current_user.majeure == 'Santé & Technologie' %}selected{% endif %}>Santé & Tech</option>
-                        <option value="Énergie & Environnement" {% if current_user.majeure == 'Énergie & Environnement' %}selected{% endif %}>Énergie & Env.</option>
-                        <option value="Ingénierie Financière" {% if current_user.majeure == 'Ingénierie Financière' %}selected{% endif %}>Ingénierie Financière</option>
+                        <option value="Cybersécurité" {% if f.get('majeure', current_user.majeure or '') == 'Cybersécurité' %}selected{% endif %}>Cybersécurité</option>
+                        <option value="Data & Intelligence Artificielle" {% if f.get('majeure', current_user.majeure or '') == 'Data & Intelligence Artificielle' %}selected{% endif %}>Data & IA</option>
+                        <option value="Systèmes Embarqués" {% if f.get('majeure', current_user.majeure or '') == 'Systèmes Embarqués' %}selected{% endif %}>Systèmes Embarqués</option>
+                        <option value="Cloud Engineering & Sécurité" {% if f.get('majeure', current_user.majeure or '') == 'Cloud Engineering & Sécurité' %}selected{% endif %}>Cloud & Sécurité</option>
+                        <option value="Santé & Technologie" {% if f.get('majeure', current_user.majeure or '') == 'Santé & Technologie' %}selected{% endif %}>Santé & Tech</option>
+                        <option value="Énergie & Environnement" {% if f.get('majeure', current_user.majeure or '') == 'Énergie & Environnement' %}selected{% endif %}>Énergie & Env.</option>
+                        <option value="Ingénierie Financière" {% if f.get('majeure', current_user.majeure or '') == 'Ingénierie Financière' %}selected{% endif %}>Ingénierie Financière</option>
                     </select>
                 </div>
 
@@ -90,7 +92,7 @@
                     <label for="matiere" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
                         Matière / Unité d'Ens. (UE)
                     </label>
-                    <input type="text" id="matiere" name="matiere" placeholder="Ex : Projet Transversal, Algo..."
+                    <input type="text" id="matiere" name="matiere" value="{{ f.get('matiere', '') }}" placeholder="Ex : Projet Transversal, Algo..."
                            class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 text-xs focus:bg-white focus:ring-2 focus:ring-sky-500 outline-none">
                 </div>
             </div>
@@ -104,16 +106,55 @@
                           name="description" 
                           rows="3" 
                           placeholder="Spécifications, architecture prévue, jalons et livrables attendus..."
-                          class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 text-sm focus:bg-white focus:ring-2 focus:ring-sky-500 outline-none"></textarea>
+                          class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 text-sm focus:bg-white focus:ring-2 focus:ring-sky-500 outline-none">{{ f.get('description', '') }}</textarea>
+            </div>
+
+            <div class="rounded-2xl border border-sky-100 bg-sky-50/50 p-4 sm:p-5 space-y-2">
+                <label for="brief" class="block text-xs font-bold uppercase tracking-wider text-slate-700">
+                    Sujet du projet (document ou lien, facultatif)
+                </label>
+                <input id="brief" name="brief" type="file" accept=".doc,.docx,.pdf,.ppt,.pptx"
+                       class="block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-white file:px-3 file:py-2 file:text-xs file:font-bold file:text-sky-800">
+                <input type="url" name="brief_url" value="{{ f.get('brief_url', '') }}" placeholder="Ou lien vers un document / une autre application (https://...)"
+                       class="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                <p class="text-[11px] text-slate-500">Choisissez un document Word, PowerPoint ou PDF, ou un lien externe. Ce champ est facultatif. Taille maximale : 20 Mo.</p>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5 space-y-4">
+                <div>
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-800">Étapes et livrables</h2>
+                    <p class="text-[11px] text-slate-500 mt-1">Définissez jusqu’à trois premières étapes. Vous pourrez en ajouter d’autres depuis l’espace projet.</p>
+                </div>
+                {% for etape_form in etapes_form|default([{}, {}, {}]) %}
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-xl bg-white border border-slate-200 p-3">
+                        <div>
+                            <label for="etape_titre_{{ loop.index }}" class="block text-[10px] font-bold uppercase text-slate-600 mb-1">Étape {{ loop.index }}</label>
+                            <input id="etape_titre_{{ loop.index }}" name="etape_titre" maxlength="150" value="{{ etape_form.titre }}"
+                                   placeholder="Ex. Analyse du besoin"
+                                   class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs focus:ring-2 focus:ring-sky-500 outline-none">
+                        </div>
+                        <div>
+                            <label for="etape_consigne_{{ loop.index }}" class="block text-[10px] font-bold uppercase text-slate-600 mb-1">Consigne</label>
+                            <input id="etape_consigne_{{ loop.index }}" name="etape_consigne" value="{{ etape_form.consigne }}"
+                                   placeholder="Travail attendu, critères..."
+                                   class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs focus:ring-2 focus:ring-sky-500 outline-none">
+                        </div>
+                        <div>
+                            <label for="etape_date_{{ loop.index }}" class="block text-[10px] font-bold uppercase text-slate-600 mb-1">Date limite</label>
+                            <input id="etape_date_{{ loop.index }}" name="etape_date" type="date" value="{{ etape_form.date_echeance }}"
+                                   class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs focus:ring-2 focus:ring-sky-500 outline-none">
+                        </div>
+                    </div>
+                {% endfor %}
             </div>
 
             <!-- Ressources Techniques : Git, Drive, Date de Rendu -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 <div>
                     <label for="depot_git" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                        Dépôt Git (GitLab ECE / GitHub)
+                        Dépôt Git (GitLab / GitHub)
                     </label>
-                    <input type="url" id="depot_git" name="depot_git" placeholder="https://gitlab.ece.fr/..."
+                    <input type="url" id="depot_git" name="depot_git" value="{{ f.get('depot_git', '') }}" placeholder="https://gitlab.com/..."
                            class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 text-xs focus:bg-white focus:ring-2 focus:ring-sky-500 outline-none">
                 </div>
 
@@ -121,7 +162,7 @@
                     <label for="lien_drive" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
                         Dossier Équipe (Teams / Drive)
                     </label>
-                    <input type="url" id="lien_drive" name="lien_drive" placeholder="https://teams.microsoft.com/..."
+                    <input type="url" id="lien_drive" name="lien_drive" value="{{ f.get('lien_drive', '') }}" placeholder="https://teams.microsoft.com/..."
                            class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 text-xs focus:bg-white focus:ring-2 focus:ring-sky-500 outline-none">
                 </div>
 
@@ -129,7 +170,7 @@
                     <label for="date_rendu" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
                         Date limite de rendu final
                     </label>
-                    <input type="date" id="date_rendu" name="date_rendu"
+                    <input type="date" id="date_rendu" name="date_rendu" value="{{ f.get('date_rendu', '') }}"
                            class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 text-xs focus:bg-white focus:ring-2 focus:ring-sky-500 outline-none">
                 </div>
             </div>
@@ -151,7 +192,8 @@
                     <input type="text" 
                            id="emails"
                            name="emails" 
-                           placeholder="etudiant1@edu.ece.fr, etudiant2@edu.ece.fr"
+                           value="{{ f.get('emails', '') }}"
+                           placeholder="etudiant1@etudiant.fr, etudiant2@etudiant.fr"
                            class="w-full pl-11 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-900 text-sm focus:ring-2 focus:ring-sky-500 outline-none">
                 </div>
                 <p class="text-[11px] text-slate-500 mt-1.5">Séparez les emails par des virgules. Les membres pourront s'attribuer et cocher des tâches.</p>
@@ -164,7 +206,7 @@
                         Inviter un Enseignant ou Tuteur (Supervision / Évaluation)
                     </label>
                     <span class="text-[10px] font-semibold text-purple-800 bg-purple-100 px-2 py-0.5 rounded-full">
-                        Lecture seule / Tuteur
+                        Suivi, relecture et évaluation
                     </span>
                 </div>
                 <div class="relative">
@@ -174,10 +216,11 @@
                     <input type="text" 
                            id="tuteurs_emails"
                            name="tuteurs_emails" 
-                           placeholder="professeur@ece.fr, tuteur@ece.fr"
+                           value="{{ f.get('tuteurs_emails', '') }}"
+                           placeholder="professeur@exemple.fr, tuteur@exemple.fr"
                            class="w-full pl-11 pr-4 py-2.5 rounded-xl border border-purple-200 bg-white text-slate-900 text-sm focus:ring-2 focus:ring-purple-500 outline-none">
                 </div>
-                <p class="text-[11px] text-purple-700/80 mt-1.5">Le tuteur pourra consulter la progression du groupe et accéder aux liens de livrables.</p>
+                <p class="text-[11px] text-purple-700/80 mt-1.5">Le tuteur pourra suivre les échéances, consulter les remises et versions, puis valider ou demander une correction.</p>
             </div>
 
             <!-- Buttons -->

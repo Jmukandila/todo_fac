@@ -23,10 +23,14 @@ class User(UserMixin, db.Model):
     activation_expires_at = db.Column(db.DateTime(timezone=True), nullable=True)
     activation_attempts = db.Column(db.Integer, nullable=False, default=0, server_default=text("0"))
     activation_sent_at = db.Column(db.DateTime(timezone=True), nullable=True)
+    password_reset_token_hash = db.Column(db.String(64), nullable=True)
+    password_reset_expires_at = db.Column(db.DateTime(timezone=True), nullable=True)
+    password_reset_sent_at = db.Column(db.DateTime(timezone=True), nullable=True)
 
     # Relations
     projets_administres = db.relationship(
-        "Projet", backref="admin", lazy=True, cascade="all, delete-orphan"
+        "Projet", backref="admin", lazy=True, cascade="all, delete-orphan",
+        foreign_keys="Projet.admin_id",
     )
     participations = db.relationship(
         "Invitation", backref="user", lazy=True, cascade="all, delete-orphan"
@@ -68,6 +72,11 @@ class Projet(db.Model):
     depot_git = db.Column(db.String(255), nullable=True)  # URL GitLab ECE / GitHub
     lien_drive = db.Column(db.String(255), nullable=True)  # URL Teams / OneDrive / Notion
     date_rendu = db.Column(db.Date, nullable=True)  # Date limite du rendu final
+    brief_filename = db.Column(db.String(255), nullable=True)
+    brief_storage_name = db.Column(db.String(36), nullable=True, unique=True)
+    brief_url = db.Column(db.String(2048), nullable=True)
+    brief_uploaded_by_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=True)
+    brief_uploaded_at = db.Column(db.DateTime(timezone=True), nullable=True)
 
     # Relations
     invitations = db.relationship(
@@ -76,6 +85,10 @@ class Projet(db.Model):
     activites = db.relationship(
         "JournalActivite", backref="projet", lazy=True, cascade="all, delete-orphan",
         order_by="JournalActivite.date_action.desc()"
+    )
+    etapes = db.relationship(
+        "Etape", backref="projet", lazy=True, cascade="all, delete-orphan",
+        order_by="Etape.ordre, Etape.id"
     )
 
     @property
@@ -144,6 +157,9 @@ class Tache(db.Model):
     statut = db.Column(db.String(30), default="a_faire")  # 'a_faire', 'en_cours', 'en_revue', 'termine'
     priorite = db.Column(db.String(20), default="moyenne")  # 'basse', 'moyenne', 'haute'
     date_echeance = db.Column(db.Date, nullable=True)
+    statut_affectation = db.Column(
+        db.String(20), nullable=False, default="accepte", server_default="accepte"
+    )
 
     # Auteur et assignation
     createur_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
@@ -166,6 +182,97 @@ class Tache(db.Model):
 
     def __repr__(self):
         return f"<Tache {self.titre} ({self.statut})>"
+
+
+class Notification(db.Model):
+    __tablename__ = "notification"
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False, index=True)
+    task_id = db.Column(db.Integer, db.ForeignKey("tache.id", ondelete="SET NULL"), nullable=True)
+    message = db.Column(db.String(500), nullable=False)
+    date_creation = db.Column(
+        db.DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc)
+    )
+    date_lue = db.Column(db.DateTime(timezone=True), nullable=True)
+
+    user = db.relationship("User", backref=db.backref("notifications", lazy=True, cascade="all, delete-orphan"))
+    task = db.relationship("Tache", backref=db.backref("notifications", lazy=True))
+
+    def __repr__(self):
+        return f"<Notification User:{self.user_id} {self.message}>"
+
+
+class Etape(db.Model):
+    __tablename__ = "etape"
+
+    id = db.Column(db.Integer, primary_key=True)
+    projet_id = db.Column(db.Integer, db.ForeignKey("projet.id"), nullable=False, index=True)
+    titre = db.Column(db.String(150), nullable=False)
+    consigne = db.Column(db.Text, nullable=True)
+    date_echeance = db.Column(db.Date, nullable=True)
+    ordre = db.Column(db.Integer, nullable=False, default=0)
+    date_creation = db.Column(db.DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc))
+    rendus = db.relationship(
+        "VersionRendu", backref="etape", lazy=True, cascade="all, delete-orphan",
+        order_by="VersionRendu.numero"
+    )
+
+    @property
+    def derniere_version(self):
+        return self.rendus[-1] if self.rendus else None
+
+    @property
+    def en_retard(self):
+        if not self.date_echeance or self.date_echeance >= datetime.now(timezone.utc).date():
+            return False
+        derniere = self.derniere_version
+        if not derniere:
+            return True
+        if derniere.statut == "valide":
+            return False
+        if derniere.statut == "soumis":
+            return derniere.date_creation.date() > self.date_echeance
+        return True
+
+    @property
+    def statut(self):
+        derniere = self.derniere_version
+        if derniere:
+            return derniere.statut
+        if self.en_retard:
+            return "en_retard"
+        return "a_faire"
+
+    def __repr__(self):
+        return f"<Etape {self.titre} ({self.statut})>"
+
+
+class VersionRendu(db.Model):
+    __tablename__ = "version_rendu"
+
+    id = db.Column(db.Integer, primary_key=True)
+    etape_id = db.Column(db.Integer, db.ForeignKey("etape.id"), nullable=False, index=True)
+    numero = db.Column(db.Integer, nullable=False)
+    auteur_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    nom_fichier = db.Column(db.String(255), nullable=True)
+    stockage_fichier = db.Column(db.String(36), nullable=True, unique=True)
+    lien_externe = db.Column(db.String(2048), nullable=True)
+    reponse = db.Column(db.Text, nullable=True)
+    statut = db.Column(db.String(20), nullable=False, default="brouillon")
+    commentaire_tuteur = db.Column(db.Text, nullable=True)
+    relecteur_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=True)
+    date_relecture = db.Column(db.DateTime(timezone=True), nullable=True)
+    date_creation = db.Column(db.DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc))
+
+    auteur = db.relationship("User", foreign_keys=[auteur_id])
+    relecteur = db.relationship("User", foreign_keys=[relecteur_id])
+    __table_args__ = (
+        db.UniqueConstraint("etape_id", "numero", name="uq_version_rendu_etape_numero"),
+    )
+
+    def __repr__(self):
+        return f"<VersionRendu Etape:{self.etape_id} v{self.numero} ({self.statut})>"
 
 
 class JournalActivite(db.Model):
@@ -211,6 +318,12 @@ def safe_migrate_schema(engine):
                 conn.execute(text("ALTER TABLE user ADD COLUMN activation_attempts INTEGER NOT NULL DEFAULT 0"))
             if "activation_sent_at" not in user_cols:
                 conn.execute(text("ALTER TABLE user ADD COLUMN activation_sent_at TIMESTAMP"))
+            if "password_reset_token_hash" not in user_cols:
+                conn.execute(text("ALTER TABLE user ADD COLUMN password_reset_token_hash VARCHAR(64)"))
+            if "password_reset_expires_at" not in user_cols:
+                conn.execute(text("ALTER TABLE user ADD COLUMN password_reset_expires_at TIMESTAMP"))
+            if "password_reset_sent_at" not in user_cols:
+                conn.execute(text("ALTER TABLE user ADD COLUMN password_reset_sent_at TIMESTAMP"))
 
     # Mises à jour de la table 'projet'
     if "projet" in existing_tables:
@@ -228,6 +341,25 @@ def safe_migrate_schema(engine):
                 conn.execute(text("ALTER TABLE projet ADD COLUMN lien_drive VARCHAR(255)"))
             if "date_rendu" not in projet_cols:
                 conn.execute(text("ALTER TABLE projet ADD COLUMN date_rendu DATE"))
+            if "brief_filename" not in projet_cols:
+                conn.execute(text("ALTER TABLE projet ADD COLUMN brief_filename VARCHAR(255)"))
+            if "brief_storage_name" not in projet_cols:
+                conn.execute(text("ALTER TABLE projet ADD COLUMN brief_storage_name VARCHAR(36)"))
+            if "brief_url" not in projet_cols:
+                conn.execute(text("ALTER TABLE projet ADD COLUMN brief_url VARCHAR(2048)"))
+            if "brief_uploaded_by_id" not in projet_cols:
+                conn.execute(text("ALTER TABLE projet ADD COLUMN brief_uploaded_by_id INTEGER REFERENCES user(id)"))
+            if "brief_uploaded_at" not in projet_cols:
+                conn.execute(text("ALTER TABLE projet ADD COLUMN brief_uploaded_at TIMESTAMP"))
+
+    if "tache" in existing_tables:
+        task_cols = [c["name"] for c in inspector.get_columns("tache")]
+        if "statut_affectation" not in task_cols:
+            with engine.begin() as conn:
+                conn.execute(text(
+                    "ALTER TABLE tache ADD COLUMN statut_affectation "
+                    "VARCHAR(20) NOT NULL DEFAULT 'accepte'"
+                ))
 
     # Mises à jour de la table 'invitation'
     if "invitation" in existing_tables:

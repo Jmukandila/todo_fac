@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Connexion &bull; ECE Project Hub</title>
+    <title>Connexion &bull; TodoFac</title>
     <!-- Google Font: Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -37,11 +37,11 @@
     {% include "_loader.html" %}
 
     <div class="sm:mx-auto sm:w-full sm:max-w-md">
-        <!-- Brand Logo ECE Paris -->
+        <!-- Brand Logo -->
         <div class="text-center">
             <div class="ece-brand ece-brand--auth justify-center">
-                <img src="{{ url_for('static', filename='images/ece-paris-wordmark.png') }}" class="ece-brand__logo" alt="ECE Paris">
-                <span class="ece-brand__context">PROJECT HUB</span>
+                <img src="{{ url_for('static', filename='images/todofac-mark.svg') }}" class="ece-brand__logo" alt="">
+                <span class="ece-brand__context">TodoFac</span>
             </div>
             <p class="mt-2 text-xs sm:text-sm text-slate-500">La plateforme collaborative de vos projets d'ingénierie</p>
         </div>
@@ -71,48 +71,30 @@
                     <p class="text-xs text-slate-500 mt-0.5">Accédez à vos projets de promotion et équipes</p>
                 </div>
 
-                <!-- Simulation SSO Microsoft 365 ECE (Prêt pour la DSI) -->
-                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-2">
-                    <span class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-sky-800 bg-sky-100 px-2 py-0.5 rounded-full">
-                        <i data-lucide="shield-check" class="w-3 h-3 text-sky-600"></i>
-                        Authentification Institutionnelle
-                    </span>
-                    <button type="button" 
-                            onclick="document.getElementById('email').value='josh.kaninda@edu.ece.fr'; document.getElementById('password').focus();"
-                            class="w-full inline-flex items-center justify-center gap-2.5 py-2.5 px-3 rounded-xl text-xs font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 shadow-2xs transition">
-                        <svg class="w-4 h-4" viewBox="0 0 23 23">
-                            <path fill="#f35325" d="M1 1h10v10H1z"/>
-                            <path fill="#81bc06" d="M12 1h10v10H12z"/>
-                            <path fill="#05a6f0" d="M1 12h10v10H1z"/>
-                            <path fill="#ffba08" d="M12 12h10v10H12z"/>
-                        </svg>
-                        <span>Connexion rapide compte ECE Paris</span>
-                    </button>
-                </div>
-
-                <div class="relative flex items-center justify-center">
-                    <div class="border-t border-slate-200 w-full"></div>
-                    <span class="bg-white px-3 text-[11px] uppercase tracking-wider text-slate-400 font-semibold absolute">ou identifiants</span>
-                </div>
-
                 <form action="{{ url_for('auth.login') }}" method="POST" class="space-y-4">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="next" value="{{ next_url or '' }}">
 
                     <div>
-                        <label for="email" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Adresse e-mail ECE</label>
+                        <label for="email" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Adresse e-mail</label>
                         <div class="relative">
                             <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                                 <i data-lucide="mail" class="w-4 h-4"></i>
                             </div>
                             <input id="email" name="email" type="email" autocomplete="email" required
                                    value="{{ email or '' }}"
-                                   placeholder="prenom.nom@edu.ece.fr"
+                                   placeholder="prenom.nom@etudiant.fr"
                                    class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 text-sm focus:bg-white focus:ring-2 focus:ring-sky-500 outline-none transition-all">
                         </div>
                     </div>
 
                     <div>
-                        <label for="password" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Mot de passe</label>
+                        <div class="mb-1.5 flex items-center justify-between gap-2">
+                            <label for="password" class="block text-xs font-bold uppercase tracking-wider text-slate-600">Mot de passe</label>
+                            <a href="{{ url_for('auth.demander_reinitialisation_mot_de_passe') }}" class="text-[11px] font-bold text-ece-blue hover:underline">
+                                Mot de passe oublié ?
+                            </a>
+                        </div>
                         <div class="relative">
                             <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                                 <i data-lucide="lock" class="w-4 h-4"></i>
@@ -135,7 +117,7 @@
                 <div class="pt-4 border-t border-slate-100 text-center">
                     <p class="text-xs text-slate-500">
                         Pas encore inscrit(e) ?
-                        <a href="{{ url_for('auth.register') }}" class="font-bold text-sky-700 hover:underline">
+                        <a href="{{ url_for('auth.register', next=next_url) }}" class="font-bold text-sky-700 hover:underline">
                             Créer un compte étudiant
                         </a>
                     </p>

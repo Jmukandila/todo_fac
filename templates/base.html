@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>{% block title %}{{ APP_NAME }}{% endblock %} &bull; ECE Paris</title>
+    <title>{% block title %}TodoFac{% endblock %} &bull; TodoFac</title>
     <!-- Google Font: Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -62,11 +62,11 @@
         <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
             <div class="h-16 flex items-center justify-between gap-2 sm:gap-4">
                 
-                <!-- Brand & Logo ECE Paris -->
+                <!-- Brand & Logo -->
                 <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
-                    <a href="{{ url_for('projects.index') }}" class="ece-brand group" aria-label="ECE Paris Project Hub">
-                        <img src="{{ url_for('static', filename='images/ece-paris-wordmark.png') }}" class="ece-brand__logo" alt="ECE Paris">
-                        <span class="ece-brand__context">PROJECT HUB</span>
+                    <a href="{{ url_for('projects.index') }}" class="ece-brand group" aria-label="TodoFac">
+                        <img src="{{ url_for('static', filename='images/todofac-mark.svg') }}" class="ece-brand__logo" alt="">
+                        <span class="ece-brand__context">TodoFac</span>
                     </a>
                 </div>
 
@@ -106,6 +106,19 @@
                         <i data-lucide="users" class="w-4 h-4 {% if request.endpoint == 'collaborators.collaborateurs' or request.endpoint == 'collaborateurs' %}text-sky-600{% else %}text-slate-400{% endif %}"></i>
                         <span class="ece-nav-label">Équipe &amp; Tuteurs</span>
                     </a>
+                    <a href="{{ url_for('projects.dashboard_tuteur') }}" aria-label="Suivi tuteur" title="Suivi tuteur"
+                       class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold transition-all duration-200 {% if request.endpoint == 'projects.dashboard_tuteur' %}bg-purple-50 text-purple-800 border border-purple-100{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-100/80{% endif %}">
+                        <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+                        <span class="ece-nav-label">Suivi tuteur</span>
+                    </a>
+                    <a href="{{ url_for('tasks.notifications') }}" aria-label="Notifications" title="Notifications"
+                       class="relative inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold transition-all duration-200 {% if request.endpoint == 'tasks.notifications' %}bg-sky-50 text-sky-800 border border-sky-100/80{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-100/80{% endif %}">
+                        <i data-lucide="bell" class="w-4 h-4"></i>
+                        <span class="ece-nav-label">Notifications</span>
+                        {% if unread_notifications_count %}
+                            <span class="inline-flex items-center justify-center min-w-4 h-4 px-1 text-[10px] font-extrabold bg-rose-500 text-white rounded-full">{{ unread_notifications_count }}</span>
+                        {% endif %}
+                    </a>
                 </nav>
 
                 <!-- User Section & Actions -->
@@ -121,7 +134,7 @@
                         <div class="ece-user-copy hidden sm:block text-left min-w-0 max-w-[130px] md:max-w-[170px]">
                             <p class="text-xs font-bold text-slate-900 leading-tight truncate">{{ current_user.nom }}</p>
                             <p class="text-[11px] text-sky-700 leading-tight font-medium truncate">
-                                {% if current_user.promotion %}{{ current_user.promotion }}{% else %}Étudiant ECE{% endif %}
+                                {% if current_user.promotion %}{{ current_user.promotion }}{% else %}Compte Étudiant{% endif %}
                             </p>
                         </div>
                     </a>
@@ -205,6 +218,14 @@
                     </span>
                     <i data-lucide="chevron-right" class="w-3.5 h-3.5 opacity-40"></i>
                 </a>
+                <a href="{{ url_for('projects.dashboard_tuteur') }}"
+                   class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold {% if request.endpoint == 'projects.dashboard_tuteur' %}bg-purple-50 text-purple-800{% else %}text-slate-600 hover:bg-slate-100{% endif %}">
+                    <span class="flex items-center gap-2.5">
+                        <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+                        Suivi tuteur
+                    </span>
+                    <i data-lucide="chevron-right" class="w-3.5 h-3.5 opacity-40"></i>
+                </a>
 
                 <div class="pt-2 border-t border-slate-100">
                     <a href="{{ url_for('auth.logout') }}" 
@@ -285,22 +306,32 @@
             <i data-lucide="users" class="w-5 h-5 {% if request.endpoint == 'collaborators.collaborateurs' %}stroke-[2.5]{% endif %}"></i>
             <span class="text-[10px] mt-0.5 leading-none">Équipe</span>
         </a>
+        <a href="{{ url_for('tasks.notifications') }}"
+           class="relative flex flex-col items-center justify-center py-1 px-2.5 rounded-xl transition min-w-[56px] {% if request.endpoint == 'tasks.notifications' %}text-sky-700 font-bold{% else %}text-slate-400 hover:text-slate-700{% endif %}">
+            <span class="relative">
+                <i data-lucide="bell" class="w-5 h-5"></i>
+                {% if unread_notifications_count %}
+                    <span class="absolute -top-1 -right-1.5 w-2.5 h-2.5 bg-rose-500 rounded-full border-2 border-white"></span>
+                {% endif %}
+            </span>
+            <span class="text-[10px] mt-0.5 leading-none">Alertes</span>
+        </a>
     </nav>
 
     <!-- Footer -->
     <footer class="bg-white border-t border-slate-200/80 py-6 text-xs text-slate-500 mt-auto">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
             <div class="flex items-center justify-center sm:justify-start gap-2 flex-wrap">
-                <span class="font-extrabold text-ece-navy">ECE Project Hub</span>
+                <span class="font-extrabold text-ece-navy">TodoFac</span>
                 <span>&bull;</span>
-                <span>{{ CAMPUS_NAME|safe }}</span>
+                <span>Plateforme collaborative étudiante</span>
                 <span>&bull;</span>
                 <span>&copy; {{ current_year }}</span>
             </div>
             <div class="flex items-center justify-center sm:justify-end gap-3 text-slate-400 text-[11px]">
                 <span class="flex items-center gap-1.5 text-slate-600 font-medium">
                     <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-600"></i>
-                    Conforme RGPD &bull; Infrastructure ECE
+                    Conforme RGPD
                 </span>
             </div>
         </div>
