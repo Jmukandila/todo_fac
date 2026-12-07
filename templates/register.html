@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Inscription &bull; ECE Project Hub</title>
+    <title>Inscription &bull; TodoFac</title>
     <!-- Google Font: Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -37,11 +37,11 @@
     {% include "_loader.html" %}
 
     <div class="sm:mx-auto sm:w-full sm:max-w-md">
-        <!-- Brand Logo ECE -->
+        <!-- Brand Logo -->
         <div class="text-center">
             <div class="ece-brand ece-brand--auth justify-center">
-                <img src="{{ url_for('static', filename='images/ece-paris-wordmark.png') }}" class="ece-brand__logo" alt="ECE Paris">
-                <span class="ece-brand__context">PROJECT HUB</span>
+                <img src="{{ url_for('static', filename='images/todofac-mark.svg') }}" class="ece-brand__logo" alt="">
+                <span class="ece-brand__context">TodoFac</span>
             </div>
             <p class="mt-2 text-xs sm:text-sm text-slate-500">La plateforme collaborative de vos projets d'ingénierie</p>
         </div>
@@ -67,7 +67,7 @@
             <!-- Form Card -->
             <div class="bg-white/95 backdrop-blur-xl py-6 sm:py-8 px-4 xs:px-6 sm:px-10 shadow-xl shadow-slate-200/60 rounded-2xl sm:rounded-3xl border border-slate-200/80 space-y-5">
                 <div>
-                    <h2 class="text-base sm:text-lg font-bold text-slate-900">Créer votre compte ECE</h2>
+                    <h2 class="text-base sm:text-lg font-bold text-slate-900">Créer votre compte</h2>
                     <p class="text-xs text-slate-500 mt-0.5">Rejoignez vos camarades et vos équipes de projets</p>
                 </div>
 
@@ -89,21 +89,21 @@
                     </div>
 
                     <div>
-                        <label for="email" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Adresse e-mail institutionnelle</label>
+                        <label for="email" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Adresse e-mail</label>
                         <div class="relative">
                             <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                                 <i data-lucide="mail" class="w-4 h-4"></i>
                             </div>
                             <input id="email" name="email" type="email" autocomplete="email" required
                                    value="{{ email or '' }}"
-                                   placeholder="prenom.nom@edu.ece.fr"
+                                   placeholder="prenom.nom@etudiant.fr"
                                    class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 text-sm focus:bg-white focus:ring-2 focus:ring-sky-500 outline-none transition-all">
                         </div>
                     </div>
 
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label for="promotion" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Promotion</label>
+                            <label for="promotion" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Niveau / Formation</label>
                             <select id="promotion" name="promotion" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 text-xs focus:bg-white focus:ring-2 focus:ring-sky-500 outline-none">
                                 <option value="">Choisir</option>
                                 <option value="ING1">ING1</option>
@@ -116,7 +116,7 @@
                         </div>
 
                         <div>
-                            <label for="majeure" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Majeure</label>
+                            <label for="majeure" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Spécialité / Filière</label>
                             <select id="majeure" name="majeure" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 text-xs focus:bg-white focus:ring-2 focus:ring-sky-500 outline-none">
                                 <option value="">Choisir</option>
                                 <option value="Cybersécurité">Cyber</option>

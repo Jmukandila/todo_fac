@@ -1,6 +1,6 @@
-# 🎓 ECE Project Hub &bull; Plateforme Collaborative des Projets ECE Paris
+# TodoFac &bull; Plateforme collaborative de gestion de projets
 
-Application web institutionnelle conçue pour les élèves-ingénieurs et enseignants de l'**ECE Paris**, permettant de piloter visuellement les projets de majeure, transversaux et livrables de promotion, d'aligner les équipes agiles et de centraliser les ressources techniques.
+Application web collaborative permettant aux étudiants et aux équipes pédagogiques de piloter leurs projets, de suivre les livrables et de centraliser les ressources techniques.
 
 ---
 
@@ -12,16 +12,16 @@ Application web institutionnelle conçue pour les élèves-ingénieurs et enseig
 - **Tableau de bord tuteur** : projets suivis, remises à relire, échéances dépassées et dernières versions déposées.
 - **Contributions factuelles** : tâches attribuées, rendus soumis, retours reçus et dernière activité par membre, sans score d’implication opaque.
 - **Affectations de tâches** : notification par e-mail et dans l’application, acceptation ou refus par le destinataire, et notification du créateur/responsable à la décision.
-- **Hub des Livrables Techniques** : Accès direct en 1 clic aux dépôts **GitLab ECE / GitHub**, aux partages **Teams / OneDrive** et date limite de soutenance.
+- **Hub des Livrables Techniques** : Accès direct en 1 clic aux dépôts **GitLab / GitHub**, aux partages **Teams / OneDrive** et date limite de soutenance.
 - **Rôle Enseignant / Tuteur** : Suivi en lecture seule des tâches, avec accès aux remises, commentaires, validations et demandes de correction.
-- **Organisation Académique ECE** : Filtres par promotions (**ING1, ING2, ING3, Bachelor, MSc**) et par majeures (**Cybersécurité, Data & IA, Systèmes Embarqués, Cloud, Santé, Finance, Énergie**).
+- **Organisation Académique** : Filtres par niveaux de formation (**ING1, ING2, ING3, Bachelor, MSc**) et par spécialités (**Cybersécurité, Data & IA, Systèmes Embarqués, Cloud, Santé, Finance, Énergie**).
 - **Synchronisation Outlook / iCal** : Export en 1 clic d'un fichier `.ics` pour synchroniser les jalons et deadlines avec l'agenda Office 365.
 - **Journal d'Activité (Audit Trail)** : Historique horodaté des actions pour une transparence totale au sein de l'équipe.
-- **Sécurité & Intégration ECE** : Protection CSRF globale, validation stricte, architecture prête pour le SSO Microsoft 365 (Entra ID).
+- **Sécurité** : Protection CSRF globale et validation stricte des données.
 - **Activation des comptes** : Code de confirmation envoyé par e-mail, valable 10 minutes, avec limitation des tentatives et renvoi temporisé.
-- **Réinitialisation du mot de passe** : Lien ECE à usage unique, envoyé par e-mail et valable 30 minutes.
-- **Accueil public ECE** : Page de bienvenue avec accès direct à la connexion, adaptée aux mobiles.
-- **Suppression du compte** : Suppression après confirmation du mot de passe ; les projets administrés sont transférés à un autre compte ECE vérifié choisi par l'utilisateur.
+- **Réinitialisation du mot de passe** : Lien à usage unique envoyé par e-mail et valable 30 minutes.
+- **Accueil public** : Page de bienvenue avec accès direct à la connexion, adaptée aux mobiles.
+- **Suppression du compte** : Suppression après confirmation du mot de passe ; les projets administrés peuvent être transférés à un autre compte vérifié choisi par l'utilisateur.
 
 ---
 
@@ -31,8 +31,8 @@ Application web institutionnelle conçue pour les élèves-ingénieurs et enseig
 - **Base de données** : PostgreSQL en production / SQLite en développement (migration automatique douce du schéma)
 - **Sécurité** : Flask-Login, Flask-WTF (CSRF), hachage Werkzeug sécurisé (PBKDF2/SHA256)
 - **Calendrier & Intégrations** : `icalendar` (génération de flux `.ics` Outlook/Apple Calendar)
-- **Emailing** : Service Posta avec notifications stylisées aux couleurs de l'ECE Paris
-- **Frontend** : Jinja2, Tailwind CSS (Palette officielle ECE Navy & Sky Blue), Lucide Icons
+- **Emailing** : Service Posta avec notifications stylisées
+- **Frontend** : Jinja2, Tailwind CSS (palette teal et bleu ciel), Lucide Icons
 - **Conteneurisation & Production** : Docker, Docker Compose, Gunicorn, Nginx
 
 ---
@@ -45,7 +45,7 @@ todo_fac/
 │   ├── __init__.py             # Factory pattern create_app() & extensions
 │   ├── models.py               # Modèles SQLAlchemy & migrations automatiques
 │   └── routes/
-│       ├── auth.py             # Authentification, inscription & profil ECE
+│       ├── auth.py             # Authentification, inscription & profil
 │       ├── projects.py         # Gestion des projets, Kanban & export iCal
 │       ├── tasks.py            # Cycle de vie des tâches
 │       ├── collaborators.py    # Invitations, rôles membres & tuteurs
@@ -54,8 +54,8 @@ todo_fac/
 │   ├── calendar.py             # Générateur iCalendar (.ics) pour Outlook
 │   ├── project_files.py        # Validation et stockage privé des documents de projet
 │   └── posta.py                # Service d'envoi d'emails transactionnels
-├── templates/                  # Templates Jinja2 stylisés ECE Paris
-│   ├── base.html               # Layout global, navbar ECE & protection CSRF
+├── templates/                  # Templates Jinja2 de l'application
+│   ├── base.html               # Layout global, navigation & protection CSRF
 │   ├── index.html              # Tableau de bord & filtres académiques
 │   ├── detail_devoir.html      # Espace projet Kanban & livrables
 │   ├── creer_devoir.html       # Formulaire de création de projet
@@ -73,8 +73,7 @@ todo_fac/
 │   └── register.html           # Inscription avec choix promo/majeure
 ├── Dockerfile                  # Image Docker de production (non-root appuser)
 ├── docker-compose.yml          # Stack complète Flask + PostgreSQL
-├── DEPLOYMENT.md               # Guide de déploiement en ligne & serveurs ECE
-├── DOSSIER_PRESENTATION_ECE.md # Dossier de présentation pour la Directrice
+├── DEPLOYMENT.md               # Guide de déploiement en ligne
 ├── config.py                   # Configurations Dev / Prod
 ├── app.py                      # Point d'entrée de développement
 ├── wsgi.py                     # Point d'entrée WSGI de production (Gunicorn)
@@ -125,10 +124,4 @@ Pour déployer avec PostgreSQL en production :
 ```bash
 docker compose up -d --build
 ```
-Consultez le guide complet [DEPLOYMENT.md](file:///home/josh-kaninda/Projects%20ece/todo_fac/DEPLOYMENT.md) pour la configuration avec nom de domaine et certificat SSL HTTPS Let's Encrypt.
-
----
-
-## 📄 Dossier Institutionnel
-
-Consultez le [DOSSIER_PRESENTATION_ECE.md](file:///home/josh-kaninda/Projects%20ece/todo_fac/DOSSIER_PRESENTATION_ECE.md) contenant la proposition formelle, l'analyse d'impact et la stratégie de déploiement pilote à présenter à la Direction de l'ECE Paris.
+Consultez le guide complet [DEPLOYMENT.md](./DEPLOYMENT.md) pour la configuration avec nom de domaine et certificat SSL HTTPS Let's Encrypt.

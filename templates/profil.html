@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Mon Profil &bull; ECE Project Hub{% endblock %}
+{% block title %}Mon Profil{% endblock %}
 
 {% block content %}
 <div class="max-w-3xl mx-auto space-y-6">
@@ -9,11 +9,11 @@
     <div class="flex items-center justify-between pb-4 border-b border-slate-200">
         <div>
             <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Mon Profil Étudiant</h1>
-            <p class="text-xs sm:text-sm text-slate-500">Gérez vos informations académiques ECE Paris.</p>
+            <p class="text-xs sm:text-sm text-slate-500">Gérez les informations de votre compte.</p>
         </div>
         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-sky-100 text-sky-800 border border-sky-200">
             <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
-            {% if current_user.is_ece_student %}Étudiant ECE{% elif current_user.is_ece_staff %}Personnel ECE{% else %}Compte Utilisateur{% endif %}
+            {% if current_user.is_ece_student %}Compte Étudiant{% elif current_user.is_ece_staff %}Personnel{% else %}Compte Utilisateur{% endif %}
         </span>
     </div>
 
@@ -29,30 +29,30 @@
             </div>
 
             <div>
-                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Adresse E-mail Institutionnelle</label>
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Adresse e-mail</label>
                 <input type="email" value="{{ current_user.email }}" disabled
                        class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-500 cursor-not-allowed">
-                <p class="text-[11px] text-slate-400 mt-1">L'adresse e-mail institutionnelle est rattachée à votre identité scolaire.</p>
+                <p class="text-[11px] text-slate-400 mt-1">Cette adresse e-mail est associée à votre compte.</p>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Promotion</label>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Niveau / Formation</label>
                     <select name="promotion" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none">
-                        <option value="">-- Sélectionner ma promo --</option>
+                        <option value="">-- Sélectionner un niveau --</option>
                         <option value="ING1" {% if current_user.promotion == 'ING1' %}selected{% endif %}>ING1 (Cycle Ingénieur 1ère année)</option>
                         <option value="ING2" {% if current_user.promotion == 'ING2' %}selected{% endif %}>ING2 (Cycle Ingénieur 2ème année)</option>
                         <option value="ING3" {% if current_user.promotion == 'ING3' %}selected{% endif %}>ING3 (Cycle Ingénieur 3ème année)</option>
-                        <option value="Bachelor" {% if current_user.promotion == 'Bachelor' %}selected{% endif %}>Bachelor ECE</option>
+                        <option value="Bachelor" {% if current_user.promotion == 'Bachelor' %}selected{% endif %}>Bachelor</option>
                         <option value="MSc" {% if current_user.promotion == 'MSc' %}selected{% endif %}>Master of Science (MSc)</option>
                         <option value="Prepa" {% if current_user.promotion == 'Prepa' %}selected{% endif %}>Classe Préparatoire Intégrée</option>
                     </select>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Majeure / Spécialisation</label>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Spécialité / Filière</label>
                     <select name="majeure" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none">
-                        <option value="">-- Sélectionner ma majeure --</option>
+                        <option value="">-- Sélectionner une spécialité --</option>
                         <option value="Cybersécurité" {% if current_user.majeure == 'Cybersécurité' %}selected{% endif %}>Cybersécurité</option>
                         <option value="Data & Intelligence Artificielle" {% if current_user.majeure == 'Data & Intelligence Artificielle' %}selected{% endif %}>Data & Intelligence Artificielle</option>
                         <option value="Systèmes Embarqués" {% if current_user.majeure == 'Systèmes Embarqués' %}selected{% endif %}>Systèmes Embarqués</option>
@@ -86,7 +86,7 @@
                 <p class="mt-1 text-sm leading-relaxed text-rose-800/80">
                     Cette action est définitive. Votre profil et vos accès seront supprimés.
                     {% if owned_projects_count %}
-                        Vos {{ owned_projects_count }} projet{% if owned_projects_count > 1 %}s{% endif %} seront conservés et transférés au compte ECE vérifié que vous indiquerez.
+                        Vos {{ owned_projects_count }} projet{% if owned_projects_count > 1 %}s{% endif %} seront conservés et transférés au compte vérifié que vous indiquerez.
                     {% endif %}
                 </p>
             </div>
@@ -94,7 +94,7 @@
 
         <form action="{{ url_for('auth.supprimer_compte') }}" method="POST"
               data-confirm-title="Supprimer définitivement votre compte ?"
-              data-confirm-message="{% if owned_projects_count %}Cette action est irréversible. Votre compte sera supprimé et vos {{ owned_projects_count }} projet{% if owned_projects_count > 1 %}s{% endif %} transféré{% if owned_projects_count > 1 %}s{% endif %} au compte ECE indiqué.{% else %}Cette action est irréversible. Votre compte et vos accès seront supprimés.{% endif %}"
+              data-confirm-message="{% if owned_projects_count %}Cette action est irréversible. Votre compte sera supprimé et vos {{ owned_projects_count }} projet{% if owned_projects_count > 1 %}s{% endif %} transféré{% if owned_projects_count > 1 %}s{% endif %} au compte indiqué.{% else %}Cette action est irréversible. Votre compte et vos accès seront supprimés.{% endif %}"
               data-confirm-label="Supprimer mon compte"
               class="mt-5 space-y-4">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -102,12 +102,12 @@
             {% if owned_projects_count %}
                 <div>
                     <label for="transfer_email" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-rose-900">
-                        E-mail ECE du nouveau responsable
+                        Adresse e-mail du nouveau responsable
                     </label>
                     <input id="transfer_email" name="transfer_email" type="email" required autocomplete="email"
-                           placeholder="prenom.nom@edu.ece.fr"
+                           placeholder="prenom.nom@etudiant.fr"
                            class="w-full rounded-xl border border-rose-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none focus:border-rose-400 focus:ring-2 focus:ring-rose-200">
-                    <p class="mt-1 text-xs text-rose-800/70">Le compte doit déjà exister, être vérifié et utiliser une adresse institutionnelle ECE.</p>
+                    <p class="mt-1 text-xs text-rose-800/70">Le compte doit déjà exister et être vérifié.</p>
                 </div>
             {% endif %}
 

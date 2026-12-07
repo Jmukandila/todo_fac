@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>{% block title %}{{ APP_NAME }}{% endblock %} &bull; ECE Paris</title>
+    <title>{% block title %}TodoFac{% endblock %} &bull; TodoFac</title>
     <!-- Google Font: Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -62,11 +62,11 @@
         <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
             <div class="h-16 flex items-center justify-between gap-2 sm:gap-4">
                 
-                <!-- Brand & Logo ECE Paris -->
+                <!-- Brand & Logo -->
                 <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
-                    <a href="{{ url_for('projects.index') }}" class="ece-brand group" aria-label="ECE Paris Project Hub">
-                        <img src="{{ url_for('static', filename='images/ece-paris-wordmark.png') }}" class="ece-brand__logo" alt="ECE Paris">
-                        <span class="ece-brand__context">PROJECT HUB</span>
+                    <a href="{{ url_for('projects.index') }}" class="ece-brand group" aria-label="TodoFac">
+                        <img src="{{ url_for('static', filename='images/todofac-mark.svg') }}" class="ece-brand__logo" alt="">
+                        <span class="ece-brand__context">TodoFac</span>
                     </a>
                 </div>
 
@@ -134,7 +134,7 @@
                         <div class="ece-user-copy hidden sm:block text-left min-w-0 max-w-[130px] md:max-w-[170px]">
                             <p class="text-xs font-bold text-slate-900 leading-tight truncate">{{ current_user.nom }}</p>
                             <p class="text-[11px] text-sky-700 leading-tight font-medium truncate">
-                                {% if current_user.promotion %}{{ current_user.promotion }}{% else %}Étudiant ECE{% endif %}
+                                {% if current_user.promotion %}{{ current_user.promotion }}{% else %}Compte Étudiant{% endif %}
                             </p>
                         </div>
                     </a>
@@ -322,16 +322,16 @@
     <footer class="bg-white border-t border-slate-200/80 py-6 text-xs text-slate-500 mt-auto">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
             <div class="flex items-center justify-center sm:justify-start gap-2 flex-wrap">
-                <span class="font-extrabold text-ece-navy">ECE Project Hub</span>
+                <span class="font-extrabold text-ece-navy">TodoFac</span>
                 <span>&bull;</span>
-                <span>{{ CAMPUS_NAME|safe }}</span>
+                <span>Plateforme collaborative étudiante</span>
                 <span>&bull;</span>
                 <span>&copy; {{ current_year }}</span>
             </div>
             <div class="flex items-center justify-center sm:justify-end gap-3 text-slate-400 text-[11px]">
                 <span class="flex items-center gap-1.5 text-slate-600 font-medium">
                     <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-600"></i>
-                    Conforme RGPD &bull; Infrastructure ECE
+                    Conforme RGPD
                 </span>
             </div>
         </div>

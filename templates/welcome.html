@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#007179">
-    <title>Bienvenue à l'ECE &bull; Project Hub</title>
+    <title>Bienvenue &bull; TodoFac</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -25,24 +25,24 @@
 <body class="ece-public-page min-h-full font-sans antialiased">
     {% include "_loader.html" %}
     <header class="ece-public-header">
-        <a href="{{ url_for('projects.index') }}" class="ece-brand" aria-label="ECE Paris Project Hub">
-            <img src="{{ url_for('static', filename='images/ece-paris-wordmark.png') }}" class="ece-brand__logo" alt="ECE Paris">
-            <span class="ece-brand__context">PROJECT HUB</span>
+        <a href="{{ url_for('projects.index') }}" class="ece-brand" aria-label="TodoFac">
+            <img src="{{ url_for('static', filename='images/todofac-mark.svg') }}" class="ece-brand__logo" alt="">
+            <span class="ece-brand__context">TodoFac</span>
         </a>
         <span class="ece-public-header__caption">L'ingénierie numérique, ensemble</span>
     </header>
 
     <main class="ece-public-layout">
-        <section class="ece-public-hero" aria-label="Bienvenue à l'ECE Paris">
-            <div class="ece-public-hero__photo" role="img" aria-label="Campus ECE Paris Eiffel"></div>
+        <section class="ece-public-hero" aria-label="Bienvenue sur TodoFac">
+            <div class="ece-public-hero__photo" aria-hidden="true"></div>
             <div class="ece-public-hero__content">
-                <span class="ece-public-eyebrow"><span></span> École d'ingénieurs · Paris</span>
-                <h1>Bienvenue à l'ECE.<br><em>Construisons demain.</em></h1>
-                <p>Un espace conçu pour faire avancer vos projets, partager vos idées et collaborer avec les équipes de l'ECE Paris.</p>
+                <span class="ece-public-eyebrow"><span></span> Projets · Collaboration</span>
+                <h1>Bienvenue sur TodoFac.<br><em>Construisons ensemble.</em></h1>
+                <p>Un espace conçu pour faire avancer vos projets, partager vos idées et collaborer avec votre équipe.</p>
                 <div class="ece-public-hero__foot">
-                    <span>ECE Paris</span>
+                    <span>TodoFac</span>
                     <span>·</span>
-                    <span>Project Hub</span>
+                    <span>Plateforme collaborative étudiante</span>
                 </div>
             </div>
         </section>
@@ -70,7 +70,7 @@
                 <input type="hidden" name="next" value="{{ next_url or '' }}">
                 <label for="email">Adresse e-mail</label>
                 <input id="email" name="email" type="email" autocomplete="email" required
-                       value="{{ email or '' }}" placeholder="prenom.nom@edu.ece.fr">
+                       value="{{ email or '' }}" placeholder="prenom.nom@etudiant.fr">
                 <label for="password">Mot de passe</label>
                 <input id="password" name="password" type="password" autocomplete="current-password" required
                        placeholder="Votre mot de passe">
@@ -84,11 +84,11 @@
                 </button>
             </form>
 
-            <p class="ece-public-register">Vous n'avez pas encore de compte ? <a href="{{ url_for('auth.register', next=next_url) }}">Créer un compte ECE</a></p>
-            <p class="ece-public-auth__note"><i data-lucide="shield-check" aria-hidden="true"></i> Un espace collaboratif dédié aux projets ECE</p>
+            <p class="ece-public-register">Vous n'avez pas encore de compte ? <a href="{{ url_for('auth.register', next=next_url) }}">Créer un compte</a></p>
+            <p class="ece-public-auth__note"><i data-lucide="shield-check" aria-hidden="true"></i> Un espace collaboratif dédié à vos projets</p>
         </section>
     </main>
-    <footer class="ece-public-footer">ECE Paris · École d'ingénieurs · {{ current_year }}</footer>
+    <footer class="ece-public-footer">TodoFac · Plateforme collaborative étudiante · {{ current_year }}</footer>
     <script src="{{ url_for('static', filename='js/ece-loader.js') }}"></script>
     <script src="{{ url_for('static', filename='js/ece-feedback.js') }}"></script>
     <script>if (window.lucide) lucide.createIcons();</script>

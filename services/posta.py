@@ -59,11 +59,11 @@ def send_activation_email(
     expiry_minutes=10,
     debug=False,
 ):
-    """Send an ECE-branded, expiring email-confirmation code."""
-    subject = "ECE Paris - Confirmez votre adresse e-mail"
+    """Send an expiring TodoFac email-confirmation code."""
+    subject = "TodoFac - Confirmez votre adresse e-mail"
     text_content = (
         f"Bonjour {nom},\n\n"
-        f"Votre code d'activation ECE Project Hub est : {code}\n"
+        f"Votre code d'activation TodoFac est : {code}\n"
         f"Il expire dans {expiry_minutes} minutes.\n\n"
         f"Confirmez votre adresse : {activation_url}\n"
     )
@@ -73,20 +73,20 @@ def send_activation_email(
 <body style="margin:0;padding:32px 16px;background:#f2f7f7;font-family:Arial,Helvetica,sans-serif;color:#183337">
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;margin:0 auto;background:#fff;border:1px solid #dce9e9;border-radius:16px">
     <tr><td style="padding:28px 28px 20px;border-bottom:3px solid #007179;text-align:center">
-      <img src="{escape(logo_url, quote=True)}" alt="ECE Paris" width="220" style="display:block;width:220px;max-width:100%;height:auto;margin:0 auto">
-      <p style="margin:12px 0 0;color:#007179;font-size:11px;font-weight:bold;letter-spacing:2px">PROJECT HUB</p>
+      <strong style="color:#00545b;font-size:22px">TodoFac</strong>
+      <p style="margin:12px 0 0;color:#007179;font-size:11px;font-weight:bold">Project Hub - Plateforme collaborative étudiante</p>
     </td></tr>
     <tr><td style="padding:28px">
       <p style="margin:0 0 12px;font-size:16px">Bonjour {escape(nom)},</p>
       <h1 style="margin:0 0 12px;color:#00545b;font-size:22px">Confirmez votre adresse e-mail</h1>
-      <p style="margin:0 0 22px;color:#536a6d;font-size:15px;line-height:1.6">Saisissez ce code dans ECE Project Hub pour activer votre compte. Il est valable pendant {expiry_minutes} minutes.</p>
+      <p style="margin:0 0 22px;color:#536a6d;font-size:15px;line-height:1.6">Saisissez ce code dans TodoFac pour activer votre compte. Il est valable pendant {expiry_minutes} minutes.</p>
       <p style="margin:0 0 22px;padding:18px;border-radius:12px;background:#edf6f6;color:#007179;text-align:center;font-size:34px;font-weight:bold;letter-spacing:10px">{escape(code)}</p>
       <p style="margin:0 0 12px;text-align:center">
         <a href="{escape(activation_url, quote=True)}" style="display:inline-block;padding:12px 20px;border-radius:8px;background:#007179;color:#fff;text-decoration:none;font-weight:bold">Activer mon compte</a>
       </p>
       <p style="margin:18px 0 0;color:#718487;font-size:12px;line-height:1.6">Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail.</p>
     </td></tr>
-    <tr><td style="padding:16px 28px;border-top:1px solid #e8eeee;color:#718487;font-size:12px;text-align:center">ECE Paris · École d'ingénieurs · ECE Project Hub</td></tr>
+    <tr><td style="padding:16px 28px;border-top:1px solid #e8eeee;color:#718487;font-size:12px;text-align:center">Project Hub - Plateforme collaborative étudiante</td></tr>
   </table>
 </body>
 </html>"""
@@ -114,11 +114,11 @@ def send_password_reset_email(
     expiry_minutes=30,
     debug=False,
 ):
-    """Send an ECE-branded, single-use password reset link."""
-    subject = "ECE Paris - Réinitialisation de votre mot de passe"
+    """Send a single-use TodoFac password reset link."""
+    subject = "TodoFac - Réinitialisation de votre mot de passe"
     text_content = (
         f"Bonjour {nom},\n\n"
-        "Une demande de réinitialisation du mot de passe de votre compte ECE Project Hub a été reçue.\n"
+        "Une demande de réinitialisation du mot de passe de votre compte TodoFac a été reçue.\n"
         f"Utilisez ce lien dans les {expiry_minutes} prochaines minutes : {reset_url}\n\n"
         "Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail."
     )
@@ -128,8 +128,8 @@ def send_password_reset_email(
 <body style="margin:0;padding:32px 16px;background:#f2f7f7;font-family:Arial,Helvetica,sans-serif;color:#183337">
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;margin:0 auto;background:#fff;border:1px solid #dce9e9;border-radius:16px">
     <tr><td style="padding:28px 28px 20px;border-bottom:3px solid #007179;text-align:center">
-      <img src="{escape(logo_url, quote=True)}" alt="ECE Paris" width="220" style="display:block;width:220px;max-width:100%;height:auto;margin:0 auto">
-      <p style="margin:12px 0 0;color:#007179;font-size:11px;font-weight:bold;letter-spacing:2px">PROJECT HUB</p>
+      <strong style="color:#00545b;font-size:22px">TodoFac</strong>
+      <p style="margin:12px 0 0;color:#007179;font-size:11px;font-weight:bold">Project Hub - Plateforme collaborative étudiante</p>
     </td></tr>
     <tr><td style="padding:28px">
       <p style="margin:0 0 12px;font-size:16px">Bonjour {escape(nom)},</p>
@@ -141,7 +141,7 @@ def send_password_reset_email(
       <p style="margin:0 0 12px;color:#718487;font-size:12px;line-height:1.6">Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :<br><a href="{escape(reset_url, quote=True)}" style="color:#007179;word-break:break-all">{escape(reset_url)}</a></p>
       <p style="margin:18px 0 0;color:#718487;font-size:12px;line-height:1.6">Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail. Votre mot de passe ne sera pas modifié.</p>
     </td></tr>
-    <tr><td style="padding:16px 28px;border-top:1px solid #e8eeee;color:#718487;font-size:12px;text-align:center">ECE Paris · École d'ingénieurs · ECE Project Hub</td></tr>
+    <tr><td style="padding:16px 28px;border-top:1px solid #e8eeee;color:#718487;font-size:12px;text-align:center">Project Hub - Plateforme collaborative étudiante</td></tr>
   </table>
 </body>
 </html>"""
@@ -175,18 +175,18 @@ def send_invitation_email(destinataire_email, projet_titre, admin_nom, invite_ur
     api_url = os.environ.get("POSTA_API_URL", POSTA_API_URL).strip()
     from_email = os.environ.get("POSTA_FROM_EMAIL", DEFAULT_POSTA_FROM_EMAIL).strip()
 
-    subject = f"🎓 ECE Paris - Invitation au projet : {projet_titre}"
+    subject = f"Invitation TodoFac au projet : {projet_titre}"
     
     body = (
         f"Bonjour,\n\n"
-        f"{admin_nom} vous a invité(e) à collaborer sur le projet d'ingénierie ECE : '{projet_titre}'.\n\n"
+        f"{admin_nom} vous a invité(e) à collaborer sur le projet : '{projet_titre}'.\n\n"
     )
     if invite_url:
         body += f"Accédez dès maintenant à votre espace de travail :\n{invite_url}\n\n"
     else:
-        body += "Connectez-vous à votre espace ECE Project Hub pour accepter l'invitation.\n\n"
+        body += "Connectez-vous à votre espace TodoFac pour accepter l'invitation.\n\n"
         
-    body += "À bientôt sur ECE Project Hub !"
+    body += "À bientôt sur TodoFac !"
 
     # Si aucune clé API n'est configurée (environnement de développement/test)
     if not api_key:
@@ -211,15 +211,10 @@ def send_invitation_email(destinataire_email, projet_titre, admin_nom, invite_ur
         """
     else:
         action_html = """
-        <p style="color: #64748b; font-size: 14px;">Connectez-vous à votre espace Todo Fac pour accepter l'invitation.</p>
+        <p style="color: #64748b; font-size: 14px;">Connectez-vous à votre espace TodoFac pour accepter l'invitation.</p>
         """
 
-    brand_html = (
-        f'<img src="{escape(logo_url, quote=True)}" alt="ECE Paris" width="200" '
-        'style="display:block;width:200px;max-width:100%;height:auto">'
-        if logo_url
-        else '<strong style="font-size:22px;color:#007179">ECE PARIS</strong>'
-    )
+    brand_html = '<strong style="font-size:22px;color:#00545b">TodoFac</strong>'
     html_content = f"""<!DOCTYPE html>
 <html>
 <head>
@@ -228,7 +223,7 @@ def send_invitation_email(destinataire_email, projet_titre, admin_nom, invite_ur
 <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f2f7f7; padding: 30px; margin: 0;">
     <div style="max-width: 560px; margin: 0 auto; background-color: #ffffff; border-radius: 16px; padding: 32px; border: 1px solid #dce9e9; border-top: 4px solid #007179;">
         <div style="margin-bottom: 20px;">{brand_html}
-            <span style="display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #007179; font-weight: 700; margin-top: 8px;">Project Hub</span>
+            <span style="display: block; font-size: 11px; color: #007179; font-weight: 700; margin-top: 8px;">Project Hub - Plateforme collaborative étudiante</span>
         </div>
         <h2 style="font-size: 18px; color: #00545b; margin-top: 0;">Invitation à un projet d'ingénierie</h2>
         <p style="color: #334155; font-size: 15px; line-height: 1.6;">Bonjour,</p>
@@ -237,7 +232,7 @@ def send_invitation_email(destinataire_email, projet_titre, admin_nom, invite_ur
         </p>
         {action_html}
         <hr style="border: none; border-top: 1px solid #f1f5f9; margin: 25px 0;">
-        <p style="color: #94a3b8; font-size: 12px; margin: 0;">Plateforme collaborative ECE Paris &copy; 2026</p>
+        <p style="color: #94a3b8; font-size: 12px; margin: 0;">Project Hub - Plateforme collaborative étudiante</p>
     </div>
 </body>
 </html>"""
@@ -273,7 +268,7 @@ def send_invitation_email(destinataire_email, projet_titre, admin_nom, invite_ur
 def send_task_assignment_email(
     destinataire_email, destinataire_nom, task_title, project_title, assignee_url
 ):
-    subject = f"ECE Project Hub - Nouvelle tâche : {task_title}"
+    subject = f"TodoFac - Nouvelle tâche : {task_title}"
     text_content = (
         f"Bonjour {destinataire_nom},\n\n"
         f"{project_title} : la tâche « {task_title} » vous a été attribuée.\n"
@@ -285,6 +280,7 @@ def send_task_assignment_email(
 <html lang="fr"><head><meta charset="utf-8"></head>
 <body style="font-family:Arial,Helvetica,sans-serif;background:#f2f7f7;padding:24px;color:#183337">
   <main style="max-width:560px;margin:auto;background:#fff;padding:28px;border:1px solid #dce9e9;border-radius:16px">
+    <header style="margin-bottom:20px;color:#00545b;font-weight:bold;font-size:22px">TodoFac</header>
     <p>Bonjour {escape(destinataire_nom)},</p>
     <h1 style="color:#00545b;font-size:21px">Une tâche vous a été attribuée</h1>
     <p>Projet : <strong>{escape(project_title)}</strong></p>
@@ -292,6 +288,7 @@ def send_task_assignment_email(
     <p>Ouvrez l’application pour consulter les détails et accepter ou décliner cette tâche.</p>
     <p><a href="{safe_url}" style="display:inline-block;background:#007179;color:#fff;padding:12px 18px;border-radius:8px;text-decoration:none;font-weight:bold">Voir la tâche</a></p>
     <p style="font-size:12px;color:#64748b">Si vous n’avez pas de compte, vous pourrez en créer un avec cette adresse avant de répondre.</p>
+    <footer style="margin-top:24px;padding-top:16px;border-top:1px solid #e8eeee;color:#64748b;font-size:12px;text-align:center">Project Hub - Plateforme collaborative étudiante</footer>
   </main>
 </body></html>"""
 
@@ -305,7 +302,7 @@ def send_task_assignment_update_email(
     destinataire_email, destinataire_nom, actor_name, task_title, project_title, status
 ):
     label = "acceptée" if status == "accepte" else "déclinée"
-    subject = f"ECE Project Hub - Tâche {label} : {task_title}"
+    subject = f"TodoFac - Tâche {label} : {task_title}"
     text_content = (
         f"Bonjour {destinataire_nom},\n\n"
         f"{actor_name} a {label} la tâche « {task_title} » "
@@ -314,9 +311,13 @@ def send_task_assignment_update_email(
     html_content = (
         "<!doctype html><html lang=\"fr\"><meta charset=\"utf-8\"><body "
         "style=\"font-family:Arial,Helvetica,sans-serif;color:#183337\">"
+        "<main style=\"max-width:560px;margin:auto;padding:24px\">"
+        "<header style=\"margin-bottom:20px;color:#00545b;font-weight:bold;font-size:22px\">TodoFac</header>"
         f"<p>{escape(actor_name)} a {label} la tâche <strong>{escape(task_title)}</strong> du projet "
         f"<strong>{escape(project_title)}</strong>.</p>"
-        "</body></html>"
+        "<footer style=\"margin-top:24px;padding-top:16px;border-top:1px solid #e8eeee;color:#64748b;font-size:12px;text-align:center\">"
+        "Project Hub - Plateforme collaborative étudiante</footer>"
+        "</main></body></html>"
     )
     if not os.environ.get("POSTA_API_KEY", POSTA_API_KEY).strip():
         logger.info("[POSTA DEV MOCK] Mise à jour de la tâche '%s' vers %s", task_title, destinataire_email)
